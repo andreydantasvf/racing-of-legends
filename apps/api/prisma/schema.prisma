@@ -34,6 +34,7 @@ model Session {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("session")
+  @@index([userId])
 }
 
 model Account {
@@ -53,6 +54,8 @@ model Account {
   updatedAt             DateTime
 
   @@map("account")
+  @@index([userId])
+  @@index([accountId, providerId])
 }
 
 model Verification {
@@ -64,6 +67,7 @@ model Verification {
   updatedAt  DateTime?
 
   @@map("verification")
+  @@index([identifier])
 }
 
 model RiotAccount {
@@ -81,4 +85,6 @@ model RiotAccount {
   updatedAt     DateTime @updatedAt
 
   @@map("riot_account")
+  @@index([userId])
+  @@unique([userId, gameName, tagLine])
 }
