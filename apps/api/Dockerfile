@@ -14,6 +14,7 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY --from=deps /app/apps/api/node_modules ./apps/api/node_modules
 COPY . .
 RUN pnpm --filter api build
+RUN pnpm prisma:generate --filter api
 
 FROM base AS dev
 COPY --from=deps /app/node_modules ./node_modules
