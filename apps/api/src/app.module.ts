@@ -1,10 +1,11 @@
 import { Module } from '@nestjs/common';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
+import { AuthModule } from '@thallesp/nestjs-better-auth';
+import { PrismaService } from './database/prisma.service';
+import { auth } from './modules/auth/auth';
 
 @Module({
-  imports: [],
-  controllers: [AppController],
-  providers: [AppService]
+  imports: [AuthModule.forRoot({ auth })],
+  controllers: [],
+  providers: [PrismaService]
 })
 export class AppModule {}
