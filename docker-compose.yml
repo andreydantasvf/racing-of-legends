@@ -2,6 +2,8 @@ services:
   postgres:
     image: postgres:16-alpine
     container_name: racing-postgres
+    env_file:
+      - ./.env
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
@@ -22,6 +24,8 @@ services:
       dockerfile: apps/api/Dockerfile
       target: dev
     container_name: racing-api
+    env_file:
+      - ./.env
     environment:
       DATABASE_URL: postgresql://postgres:postgres@postgres:5432/racing_of_legends
       NODE_ENV: development
@@ -38,7 +42,7 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-    command: sh -c "pnpm prisma migrate dev && pnpm dev"
+    command: sh -c "pnpm prisma migrate deploy && pnpm dev"
 
   web:
     build:
@@ -46,6 +50,8 @@ services:
       dockerfile: apps/web/Dockerfile
       target: dev
     container_name: racing-web
+    env_file:
+      - ./.env
     environment:
       NEXT_PUBLIC_API_URL: http://localhost:3000
       NODE_ENV: development
