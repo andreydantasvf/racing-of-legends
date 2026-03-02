@@ -26,6 +26,9 @@ services:
       DATABASE_URL: postgresql://postgres:postgres@postgres:5432/racing_of_legends
       NODE_ENV: development
       PORT: 3000
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-dev-secret-min-32-chars-change-in-prod}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:3000}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3001}
     ports:
       - "3000:3000"
     volumes:

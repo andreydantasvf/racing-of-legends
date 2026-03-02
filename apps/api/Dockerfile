@@ -13,8 +13,8 @@ FROM base AS builder
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=deps /app/apps/api/node_modules ./apps/api/node_modules
 COPY . .
+RUN pnpm --filter api prisma:generate
 RUN pnpm --filter api build
-RUN pnpm prisma:generate --filter api
 
 FROM base AS dev
 COPY --from=deps /app/node_modules ./node_modules
@@ -33,4 +33,4 @@ COPY --from=builder /app/apps/api/package.json ./apps/api/
 COPY --from=builder /app/apps/api/prisma ./apps/api/prisma
 WORKDIR /app/apps/api
 EXPOSE 3000
-CMD ["node", "dist/main"]
+CMD ["sh", "-c", "./node_modules/.bin/prisma migrate deploy && node dist/main"]
