@@ -55,10 +55,7 @@ O projeto já possui monorepo Turborepo configurado com Next.js 16, NestJS 11, P
 
 ## Padrões e Convenções
 
-- Todos os módulos do NestJS seguem a estrutura padrão de controller, service, module, repository e dtos.
-- Prisma para acesso ao banco, com schema definido no `schema.prisma`.
-- Repository pattern: classe abstrata em `<feature>.repository.ts` + implementação Prisma em `prisma-<feature>.repository.ts`. Registrado no module como `{ provide: FeatureRepository, useClass: PrismaFeatureRepository }`.
-- `DatabaseModule` é `@Global()` — nunca importar `PrismaService` diretamente nos módulos.
+### Estrutura de pastas
 
 ```
 modules/<feature>/
@@ -74,69 +71,167 @@ modules/<feature>/
     update-<feature>.dto.ts
 ```
 
-### Swagger
+---
 
-O Swagger está disponível em `/docs`. Toda documentação fica nos decorators — sem comentários JSDoc paralelos.
+### Repository
 
-**Padrão por controller:**
+Responsabilidade única: **acesso direto ao banco**. Sem regras de negócio, sem exceções HTTP.
 
-```typescript
-@ApiTags('tag-do-modulo')
-@ApiCookieAuth('cookie-auth')
-@ApiUnauthorizedResponse({ description: 'Sessão ausente ou expirada' })
-@Controller('rota')
-export class FeatureController {}
-```
-
-**Padrão por endpoint:**
+- Classe abstrata define o contrato (`abstract class FeatureRepository`)
+- `PrismaFeatureRepository` implementa usando `PrismaService`
+- Registrado no module como `{ provide: FeatureRepository, useClass: PrismaFeatureRepository }`
+- `DatabaseModule` é `@Global()` — nunca importar `PrismaService` diretamente nos módulos
 
 ```typescript
-// GET — retorna recurso
-@ApiOperation({ summary: 'Título curto do endpoint' })
-@ApiOkResponse({ type: FeatureResponseDto })
-@ApiNotFoundResponse({ description: 'Recurso não encontrado' })
+// feature.repository.ts
+export abstract class FeatureRepository {
+  abstract findById(id: string): Promise<FeatureResponseDto | null>;
+  abstract create(data: CreateFeatureDto): Promise<FeatureResponseDto>;
+  abstract update(id: string, data: UpdateFeatureDto): Promise<FeatureResponseDto>;
+  abstract delete(id: string): Promise<void>;
+}
 
-// POST — cria recurso
-@ApiOperation({ summary: 'Título curto do endpoint' })
-@ApiCreatedResponse({ type: FeatureResponseDto })
-@ApiBadRequestResponse({ description: 'Dados inválidos no body' })
+// prisma-feature.repository.ts
+@Injectable()
+export class PrismaFeatureRepository implements FeatureRepository {
+  constructor(private readonly prisma: PrismaService) {}
 
-// PATCH — atualiza recurso
-@ApiOperation({ summary: 'Título curto do endpoint' })
-@ApiOkResponse({ type: FeatureResponseDto })
-@ApiBadRequestResponse({ description: 'Dados inválidos no body' })
-@ApiNotFoundResponse({ description: 'Recurso não encontrado' })
-
-// DELETE — remove recurso (204)
-@ApiOperation({ summary: 'Título curto do endpoint' })
-@ApiNoContentResponse({ description: 'Removido com sucesso' })
-@ApiNotFoundResponse({ description: 'Recurso não encontrado' })
-
-// Parâmetro de rota
-@ApiParam({ name: 'id', description: 'ID do recurso', example: 'cm9abc123' })
-```
-
-**DTOs de request** usam `@ApiProperty` / `@ApiPropertyOptional` com `example`:
-
-```typescript
-export class UpdateFeatureDto {
-  @ApiPropertyOptional({ example: 'valor exemplo' })
-  @IsOptional()
-  @IsString()
-  field?: string;
+  findById(id: string) {
+    return this.prisma.feature.findUnique({ where: { id } });
+  }
+  // ...
 }
 ```
 
-**DTOs de response** usam `declare` para compatibilidade com `strictPropertyInitialization`:
+---
+
+### Service
+
+Responsabilidade única: **regras de negócio**. Sem acesso direto ao banco, sem decorators HTTP.
+
+- Lança exceções NestJS (`NotFoundException`, `BadRequestException`, `ForbiddenException`, etc.)
+- Compõe chamadas ao repository; nunca acessa `PrismaService` diretamente
+- Pode injetar outros services quando há dependência entre módulos
+
+```typescript
+@Injectable()
+export class FeatureService {
+  constructor(private readonly featureRepository: FeatureRepository) {}
+
+  async findById(id: string): Promise<FeatureResponseDto> {
+    const item = await this.featureRepository.findById(id);
+    if (!item) throw new NotFoundException('Recurso não encontrado');
+    return item;
+  }
+
+  async update(id: string, dto: UpdateFeatureDto): Promise<FeatureResponseDto> {
+    await this.findById(id); // garante existência antes de atualizar
+    return this.featureRepository.update(id, dto);
+  }
+}
+```
+
+---
+
+### Controller
+
+Responsabilidade única: **camada HTTP**. Sem regras de negócio, sem acesso a repositórios.
+
+- Delega tudo ao service
+- Lida com `@Param`, `@Body`, `@Query`, `@Session`
+- Define status codes (`@HttpCode`) e decorators Swagger
+- Autenticação via `@Session()` do `@thallesp/nestjs-better-auth` — todas as rotas são protegidas por padrão; usar `@AllowAnonymous()` para rotas públicas
+
+```typescript
+@ApiTags('feature')
+@ApiCookieAuth('cookie-auth')
+@ApiUnauthorizedResponse({ description: 'Sessão ausente ou expirada' })
+@Controller('feature')
+export class FeatureController {
+  constructor(private readonly featureService: FeatureService) {}
+
+  @Get(':id')
+  @ApiOperation({ summary: 'Buscar por ID' })
+  @ApiParam({ name: 'id', example: 'cm9abc123' })
+  @ApiOkResponse({ type: FeatureResponseDto })
+  @ApiNotFoundResponse({ description: 'Não encontrado' })
+  findOne(@Param('id') id: string): Promise<FeatureResponseDto> {
+    return this.featureService.findById(id);
+  }
+}
+```
+
+---
+
+### DTOs
+
+**Request DTOs** — validação com `class-validator` + documentação com `@ApiProperty`:
+
+```typescript
+export class CreateFeatureDto {
+  @ApiProperty({ example: 'valor' })
+  @IsString()
+  @MaxLength(100)
+  name: string;
+
+  @ApiPropertyOptional({ example: 'opcional' })
+  @IsOptional()
+  @IsString()
+  description?: string;
+}
+```
+
+**Response DTOs** — usam `declare` por causa do `strictPropertyInitialization`:
 
 ```typescript
 export class FeatureResponseDto {
   @ApiProperty({ example: 'cm9abc123' })
   declare id: string;
 
-  @ApiProperty({ example: 'valor exemplo', nullable: true })
+  @ApiProperty({ example: 'valor', nullable: true })
   declare field: string | null;
+
+  @ApiProperty({ example: '2025-01-01T00:00:00.000Z' })
+  declare createdAt: Date;
 }
+```
+
+---
+
+### Swagger
+
+Disponível em `http://localhost:3000/docs`. Toda documentação fica nos decorators — sem comentários JSDoc paralelos.
+
+**Padrão por tipo de operação:**
+
+```typescript
+// GET — retorna recurso existente
+@ApiOperation({ summary: 'Título curto' })
+@ApiOkResponse({ type: FeatureResponseDto })
+@ApiNotFoundResponse({ description: 'Não encontrado' })
+
+// POST — cria novo recurso
+@ApiOperation({ summary: 'Título curto' })
+@ApiCreatedResponse({ type: FeatureResponseDto })
+@ApiBadRequestResponse({ description: 'Dados inválidos no body' })
+
+// PATCH — atualização parcial
+@ApiOperation({ summary: 'Título curto' })
+@ApiOkResponse({ type: FeatureResponseDto })
+@ApiBadRequestResponse({ description: 'Dados inválidos no body' })
+@ApiNotFoundResponse({ description: 'Não encontrado' })
+
+// DELETE — remoção (sem body de retorno)
+@HttpCode(HttpStatus.NO_CONTENT)
+@ApiOperation({ summary: 'Título curto' })
+@ApiNoContentResponse({ description: 'Removido com sucesso' })
+@ApiNotFoundResponse({ description: 'Não encontrado' })
+```
+
+Cada novo módulo deve registrar sua tag no `DocumentBuilder` em `main.ts`:
+
+```typescript
+.addTag('feature', 'Descrição curta do módulo')
 ```
 
 ---

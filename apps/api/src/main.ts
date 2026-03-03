@@ -4,6 +4,7 @@ import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { useContainer } from 'class-validator';
 import helmet from 'helmet';
 import { AppModule } from './app.module';
+import { betterAuthPaths } from './modules/auth/auth-swagger.paths';
 
 process.env.TZ = 'UTC';
 
@@ -40,6 +41,7 @@ async function bootstrap() {
       'API do Racing of Legends — Plataforma competitiva para League of Legends. Permite que usuários criem campeonatos entre amigos, acompanhando pontuação baseada em KDA de partidas ranked. Integra com a Riot Games API.'
     )
     .setVersion('1.0')
+    .addTag('auth', 'Autenticação OAuth via Better Auth')
     .addTag('users', 'Gerenciamento de usuários')
     .addCookieAuth(
       'better-auth.session_token',
@@ -55,6 +57,9 @@ async function bootstrap() {
     .build();
 
   const document = SwaggerModule.createDocument(app, config);
+
+  // Injeta as rotas do Better Auth que não passam pelo pipeline NestJS
+  document.paths = { ...betterAuthPaths, ...document.paths };
 
   SwaggerModule.setup('docs', app, document, {
     swaggerOptions: {
