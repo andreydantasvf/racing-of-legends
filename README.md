@@ -55,21 +55,88 @@ O projeto já possui monorepo Turborepo configurado com Next.js 16, NestJS 11, P
 
 ## Padrões e Convenções
 
-- Todos os modulos do NestJS seguem a estrutura padrão de controller, service, module, repository, entities, dtos.
-- Prisma para acesso ao banco, com schema definido no `schema.prisma`
-- Repository pattern para abstrair (abstract class) acesso ao banco e facilitar testes.
+- Todos os módulos do NestJS seguem a estrutura padrão de controller, service, module, repository e dtos.
+- Prisma para acesso ao banco, com schema definido no `schema.prisma`.
+- Repository pattern: classe abstrata em `<feature>.repository.ts` + implementação Prisma em `prisma-<feature>.repository.ts`. Registrado no module como `{ provide: FeatureRepository, useClass: PrismaFeatureRepository }`.
+- `DatabaseModule` é `@Global()` — nunca importar `PrismaService` diretamente nos módulos.
 
 ```
-- modules/users
-  - user.module.ts
-  - user.controller.ts
-  - user.service.ts
-  - repositories
-    - user.repository.ts
-    - prisma-user.repository.ts
-  - entities/user.entity.ts
-  - dtos/create-user.dto.ts
-  - dtos/update-user.dto.ts
+modules/<feature>/
+  <feature>.module.ts
+  <feature>.controller.ts
+  <feature>.service.ts
+  repositories/
+    <feature>.repository.ts        ← abstract class
+    prisma-<feature>.repository.ts ← implementação Prisma
+  dto/
+    <feature>-response.dto.ts      ← tipo de retorno documentado
+    create-<feature>.dto.ts
+    update-<feature>.dto.ts
+```
+
+### Swagger
+
+O Swagger está disponível em `/docs`. Toda documentação fica nos decorators — sem comentários JSDoc paralelos.
+
+**Padrão por controller:**
+
+```typescript
+@ApiTags('tag-do-modulo')
+@ApiCookieAuth('cookie-auth')
+@ApiUnauthorizedResponse({ description: 'Sessão ausente ou expirada' })
+@Controller('rota')
+export class FeatureController {}
+```
+
+**Padrão por endpoint:**
+
+```typescript
+// GET — retorna recurso
+@ApiOperation({ summary: 'Título curto do endpoint' })
+@ApiOkResponse({ type: FeatureResponseDto })
+@ApiNotFoundResponse({ description: 'Recurso não encontrado' })
+
+// POST — cria recurso
+@ApiOperation({ summary: 'Título curto do endpoint' })
+@ApiCreatedResponse({ type: FeatureResponseDto })
+@ApiBadRequestResponse({ description: 'Dados inválidos no body' })
+
+// PATCH — atualiza recurso
+@ApiOperation({ summary: 'Título curto do endpoint' })
+@ApiOkResponse({ type: FeatureResponseDto })
+@ApiBadRequestResponse({ description: 'Dados inválidos no body' })
+@ApiNotFoundResponse({ description: 'Recurso não encontrado' })
+
+// DELETE — remove recurso (204)
+@ApiOperation({ summary: 'Título curto do endpoint' })
+@ApiNoContentResponse({ description: 'Removido com sucesso' })
+@ApiNotFoundResponse({ description: 'Recurso não encontrado' })
+
+// Parâmetro de rota
+@ApiParam({ name: 'id', description: 'ID do recurso', example: 'cm9abc123' })
+```
+
+**DTOs de request** usam `@ApiProperty` / `@ApiPropertyOptional` com `example`:
+
+```typescript
+export class UpdateFeatureDto {
+  @ApiPropertyOptional({ example: 'valor exemplo' })
+  @IsOptional()
+  @IsString()
+  field?: string;
+}
+```
+
+**DTOs de response** usam `declare` para compatibilidade com `strictPropertyInitialization`:
+
+```typescript
+export class FeatureResponseDto {
+  @ApiProperty({ example: 'cm9abc123' })
+  declare id: string;
+
+  @ApiProperty({ example: 'valor exemplo', nullable: true })
+  declare field: string | null;
+}
 ```
 
 ---
