@@ -1,8 +1,9 @@
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
-import { AppModule } from './app.module';
+import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { useContainer } from 'class-validator';
 import helmet from 'helmet';
+import { AppModule } from './app.module';
 
 process.env.TZ = 'UTC';
 
@@ -32,6 +33,36 @@ async function bootstrap() {
   );
 
   app.setGlobalPrefix('api');
+
+  const config = new DocumentBuilder()
+    .setTitle('Racing of Legends API')
+    .setDescription(
+      'API do Racing of Legends — Plataforma competitiva para League of Legends. Permite que usuários criem campeonatos entre amigos, acompanhando pontuação baseada em KDA de partidas ranked. Integra com a Riot Games API.'
+    )
+    .setVersion('1.0')
+    .addTag('users', 'Gerenciamento de usuários')
+    .addCookieAuth(
+      'better-auth.session_token',
+      {
+        type: 'apiKey',
+        in: 'cookie',
+        name: 'better-auth.session_token',
+        description:
+          'Cookie de sessão gerado pelo Better Auth após o login OAuth'
+      },
+      'cookie-auth'
+    )
+    .build();
+
+  const document = SwaggerModule.createDocument(app, config);
+
+  SwaggerModule.setup('docs', app, document, {
+    swaggerOptions: {
+      persistAuthorization: true,
+      tagsSorter: 'alpha',
+      operationsSorter: 'alpha'
+    }
+  });
 
   await app.listen(process.env.PORT ?? 3000);
 }
