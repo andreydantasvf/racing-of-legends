@@ -1,15 +1,11 @@
+import { Injectable, Logger } from '@nestjs/common';
+import { RiotCacheService } from '../riot-cache/riot-cache.service';
+import { RIOT_CACHE_TTL } from '../riot-cache/riot-cache.constants';
+import { RiotQueueService } from '../riot-queue/riot-queue.service';
+import { RiotJobPriority } from '../riot-queue/riot-queue.types';
 import {
-  BadGatewayException,
-  Injectable,
-  InternalServerErrorException,
-  Logger,
-  ServiceUnavailableException
-} from '@nestjs/common';
-import { isAxiosError } from 'axios';
-import { HttpService } from '../http/http.service';
-import {
-  RiotRegion,
-  RiotPlatform,
+  type RiotRegion,
+  type RiotPlatform,
   PLATFORM_TO_REGION
 } from './riot-region.enum';
 import type {
@@ -22,7 +18,7 @@ export class RiotApiService {
   private readonly logger = new Logger(RiotApiService.name);
   private readonly apiKey = process.env.RIOT_API_KEY;
 
-  constructor(private readonly http: HttpService) {}
+  constructor(private readonly riotQueue: RiotQueueService) {}
 
   async getAccountByRiotId(
     region: RiotRegion,
@@ -30,7 +26,23 @@ export class RiotApiService {
     tagLine: string
   ): Promise<RiotAccountResponse | null> {
     const url = `https://${region}.api.riotgames.com/riot/account/v1/accounts/by-riot-id/${encodeURIComponent(gameName)}/${encodeURIComponent(tagLine)}`;
-    return this.request<RiotAccountResponse>(url);
+    const cacheKey = RiotCacheService.accountKey(region, gameName, tagLine);
+
+    const result = await this.riotQueue.enqueue<RiotAccountResponse>(
+      {
+        url,
+        headers: { 'X-Riot-Token': this.apiKey as string },
+        cacheKey,
+        cacheTtl: RIOT_CACHE_TTL.ACCOUNT
+      },
+      RiotJobPriority.CRITICAL
+    );
+
+    if (result.fromCache) {
+      this.logger.debug(`Account cache hit: ${gameName}#${tagLine}`);
+    }
+
+    return result.data;
   }
 
   async getSummonerByPuuid(
@@ -38,47 +50,26 @@ export class RiotApiService {
     puuid: string
   ): Promise<RiotSummonerResponse | null> {
     const url = `https://${platform}.api.riotgames.com/lol/summoner/v4/summoners/by-puuid/${encodeURIComponent(puuid)}`;
-    return this.request<RiotSummonerResponse>(url);
+    const cacheKey = RiotCacheService.summonerKey(platform, puuid);
+
+    const result = await this.riotQueue.enqueue<RiotSummonerResponse>(
+      {
+        url,
+        headers: { 'X-Riot-Token': this.apiKey as string },
+        cacheKey,
+        cacheTtl: RIOT_CACHE_TTL.SUMMONER
+      },
+      RiotJobPriority.CRITICAL
+    );
+
+    if (result.fromCache) {
+      this.logger.debug(`Summoner cache hit: ${puuid}`);
+    }
+
+    return result.data;
   }
 
   getRegionForPlatform(platform: RiotPlatform): RiotRegion {
     return PLATFORM_TO_REGION[platform];
-  }
-
-  private async request<T>(url: string): Promise<T | null> {
-    try {
-      return await this.http.get<T>(url, {
-        headers: { 'X-Riot-Token': this.apiKey }
-      });
-    } catch (error) {
-      if (isAxiosError(error)) {
-        const status = error.response?.status;
-
-        if (status === 404) {
-          return null;
-        }
-
-        if (status === 429) {
-          this.logger.warn(`Riot API rate limited: ${url}`);
-          throw new ServiceUnavailableException(
-            'Riot API rate limit exceeded. Please try again later'
-          );
-        }
-
-        if (status === 401 || status === 403) {
-          this.logger.error(`Riot API authentication error: ${url}`);
-          throw new InternalServerErrorException(
-            'Riot API authentication failed'
-          );
-        }
-
-        if (status && status >= 500) {
-          this.logger.error(`Riot API server error ${status}: ${url}`);
-          throw new BadGatewayException('Riot API is currently unavailable');
-        }
-      }
-
-      throw error;
-    }
   }
 }
