@@ -326,69 +326,14 @@ CRON (5 min) → Lista PUUIDs de campeonatos ACTIVE
 1. Query: `ChampionshipMember ORDER BY totalPoints DESC`
 2. Detail: lista `ChampionshipMatchScore` por membro
 
----
-
-## Plano de Implementação (Ordem)
-
-### Fase 1: Infraestrutura Base
-1. **Docker Compose** — adicionar Redis ao docker-compose.yml
-2. **Prisma Schema** — criar todas as tabelas acima
-3. **Better Auth** — configurar no NestJS + Next.js (Google + Discord OAuth)
-
-### Fase 2: Core Features
-4. **UserModule** — CRUD de perfil, vincular Riot Account (validação via API)
-5. **FriendshipModule** — enviar/aceitar/rejeitar pedidos de amizade
-6. **ChampionshipModule** — CRUD campeonatos, convites, configuração de pesos
-
-### Fase 3: Integração Riot API
-7. **RiotModule** — HTTP client com headers de rate limit, error handling
-8. **CacheModule** — Redis service para cache de dados Riot
-9. **QueueModule** — BullMQ setup com rate limiter (15 req/s)
-10. **MatchModule** — workers de polling, cálculo de pontuação
-
-### Fase 4: Frontend
-11. **Pages** — login, dashboard, perfil, campeonatos, ranking
-12. **API integration** — chamadas ao backend NestJS
-
----
-
-## Arquivos Críticos a Modificar/Criar
-
-### Existentes (modificar)
-- `/apps/api/prisma/schema.prisma` — schema completo
-- `/apps/api/src/app.module.ts` — importar novos módulos
-- `/apps/api/src/main.ts` — configurar CORS, validação
-- `/apps/api/package.json` — novas dependências
-- `/apps/web/package.json` — Better Auth client
-- `/docker-compose.yml` — adicionar Redis
-
-### Novos (criar)
-- `/apps/api/src/auth/` — AuthModule, guards, strategies
-- `/apps/api/src/user/` — UserModule, controller, service
-- `/apps/api/src/friendship/` — FriendshipModule
-- `/apps/api/src/championship/` — ChampionshipModule
-- `/apps/api/src/riot/` — RiotModule, client, types
-- `/apps/api/src/match/` — MatchModule, scoring service
-- `/apps/api/src/queue/` — QueueModule, processors
-- `/apps/api/src/cache/` — CacheModule, Redis service
-
----
-
 ## Dependências a Instalar
 
 ### Backend (apps/api)
 ```
-better-auth @better-auth/prisma     # auth
 bullmq ioredis                       # queue + cache
 axios                                # HTTP client Riot API
 @nestjs/schedule                     # cron jobs
 @nestjs/bullmq                       # BullMQ integration
-class-validator class-transformer    # validação DTOs
-```
-
-### Frontend (apps/web)
-```
-better-auth                          # auth client
 ```
 
 ---
