@@ -43,6 +43,7 @@ async function bootstrap() {
     .setVersion('1.0')
     .addTag('auth', 'Autenticação OAuth via Better Auth')
     .addTag('users', 'Gerenciamento de usuários')
+    .addTag('riot-accounts', 'Vinculação de contas Riot Games')
     .addCookieAuth(
       'better-auth.session_token',
       {

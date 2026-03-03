@@ -308,6 +308,12 @@ Cada novo módulo deve registrar sua tag no `DocumentBuilder` em `main.ts`:
 
 ## Fluxo de Polling (Core)
 
+Como você usará uma Development Key inicialmente, seus limites são baixos:
+
+- 20 requests a cada 1 segundo.
+
+- 100 requests a cada 2 minutos.
+
 ```
 CRON (5 min) → Lista PUUIDs de campeonatos ACTIVE
   → Enfileira job "fetch-matches" por PUUID no BullMQ
