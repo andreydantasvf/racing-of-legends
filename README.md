@@ -58,17 +58,53 @@ O projeto já possui monorepo Turborepo configurado com Next.js 16, NestJS 11, P
 ### Estrutura de pastas
 
 ```
-modules/<feature>/
-  <feature>.module.ts
-  <feature>.controller.ts
-  <feature>.service.ts
-  repositories/
-    <feature>.repository.ts        ← abstract class
-    prisma-<feature>.repository.ts ← implementação Prisma
-  dto/
-    <feature>-response.dto.ts      ← tipo de retorno documentado
-    create-<feature>.dto.ts
-    update-<feature>.dto.ts
+src/
+  shared/              ← utilitários de infraestrutura, não são entidades de domínio
+    http/
+      http.module.ts   ← @Global(), wraps @nestjs/axios
+      http.service.ts  ← abstração sobre Axios (Promises, logging, error handling)
+  database/
+    database.module.ts ← @Global(), exporta PrismaService
+    prisma.service.ts
+  modules/             ← features de domínio da aplicação
+    <feature>/
+      <feature>.module.ts
+      <feature>.controller.ts
+      <feature>.service.ts
+      repositories/
+        <feature>.repository.ts        ← abstract class
+        prisma-<feature>.repository.ts ← implementação Prisma
+      dto/
+        <feature>-response.dto.ts      ← tipo de retorno documentado
+        create-<feature>.dto.ts
+        update-<feature>.dto.ts
+```
+
+> **Regra:** módulos em `shared/` são infraestrutura transversal (HTTP client, cache, fila, etc.) e registrados como `@Global()`. Módulos em `modules/` são features de domínio — nunca globais.
+
+---
+
+### HttpModule (`shared/http`)
+
+Módulo global que encapsula o `@nestjs/axios`. Qualquer módulo que precise fazer chamadas HTTP externas injeta `HttpService` — sem importar `HttpModule` individualmente.
+
+- Retorna **Promises** (converte Observables via `firstValueFrom`) — sem RxJS nos consumers
+- Erros Axios são logados com método + URL + status e relançados para o caller tratar (ex.: `isAxiosError` para checar `status`, `headers['retry-after']`, etc.)
+- Configurado com `timeout: 10s` e `maxRedirects: 3` por padrão
+
+```typescript
+// Uso em qualquer service — sem importar HttpModule no módulo local
+@Injectable()
+export class RiotService {
+  constructor(private readonly http: HttpService) {}
+
+  getSummoner(puuid: string) {
+    return this.http.get<SummonerDto>(
+      `${RIOT_BASE_URL}/summoner/v4/summoners/by-puuid/${puuid}`,
+      { headers: { 'X-Riot-Token': process.env.RIOT_API_KEY } }
+    );
+  }
+}
 ```
 
 ---
