@@ -72,18 +72,20 @@ model Verification {
 }
 
 model RiotAccount {
-  id            String   @id @default(uuid())
-  userId        String
-  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  gameName      String
-  tagLine       String
-  puuid         String?  @unique
-  summonerId    String?
-  region        String
-  profileIconId Int?
-  summonerLevel Int?
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  id                 String   @id @default(uuid())
+  userId             String
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  gameName           String
+  tagLine            String
+  puuid              String?  @unique
+  summonerId         String?
+  region             String
+  profileIconId      Int?
+  summonerLevel      Int?
+  verified           Boolean  @default(false)
+  verificationIconId Int?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
 
   @@unique([userId, gameName, tagLine])
   @@index([userId])
