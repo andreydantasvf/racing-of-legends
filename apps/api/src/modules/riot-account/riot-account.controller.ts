@@ -19,8 +19,10 @@ import {
   ApiOperation,
   ApiServiceUnavailableResponse,
   ApiTags,
+  ApiTooManyRequestsResponse,
   ApiUnauthorizedResponse
 } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { Session } from '@thallesp/nestjs-better-auth';
 import type { UserSession } from '@thallesp/nestjs-better-auth';
 import { CreateRiotAccountDto } from './dto/create-riot-account.dto';
@@ -31,11 +33,16 @@ import { RiotAccountService } from './riot-account.service';
 @ApiTags('riot-accounts')
 @ApiCookieAuth('cookie-auth')
 @ApiUnauthorizedResponse({ description: 'Sessão ausente ou expirada' })
+@ApiTooManyRequestsResponse({ description: 'Rate limit excedido' })
 @Controller('riot-accounts')
 export class RiotAccountController {
   constructor(private readonly riotAccountService: RiotAccountService) {}
 
   @Post()
+  @Throttle({
+    short: { limit: 2, ttl: 1000 },
+    medium: { limit: 5, ttl: 60000 }
+  })
   @ApiOperation({
     summary: 'Iniciar vinculação de conta Riot',
     description:
@@ -58,6 +65,10 @@ export class RiotAccountController {
   }
 
   @Post('me/verify')
+  @Throttle({
+    short: { limit: 2, ttl: 1000 },
+    medium: { limit: 10, ttl: 60000 }
+  })
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Confirmar verificação por ícone de perfil',
@@ -88,6 +99,10 @@ export class RiotAccountController {
   }
 
   @Patch('me')
+  @Throttle({
+    short: { limit: 2, ttl: 1000 },
+    medium: { limit: 5, ttl: 60000 }
+  })
   @ApiOperation({
     summary: 'Atualizar gameName/tagLine',
     description: 'Re-verifica com a Riot API e confirma que o PUUID é o mesmo'
@@ -120,6 +135,10 @@ export class RiotAccountController {
   }
 
   @Post('me/refresh')
+  @Throttle({
+    short: { limit: 1, ttl: 1000 },
+    medium: { limit: 5, ttl: 60000 }
+  })
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Atualizar dados do invocador',
