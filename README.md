@@ -35,23 +35,62 @@ O projeto já possui monorepo Turborepo configurado com Next.js 16, NestJS 11, P
                     ┌──────┴───────┐
                     │    Redis     │
                     │  (Cache +    │
+                    │  Rate Limit +│
                     │   BullMQ)    │
                     └──────┬───────┘
                            │
                     ┌──────┴───────┐
                     │  Riot API    │
-                    │  (Polling)   │
+                    │  (via Queue) │
                     └──────────────┘
 ```
 
+### Fluxo de chamadas à Riot API
+
+Toda chamada à Riot API passa obrigatoriamente pelo seguinte pipeline:
+
+```
+Controller → Service → RiotApiService → RiotQueueService
+                                              │
+                                    ┌─────────▼──────────┐
+                                    │  BullMQ (riot-api)  │
+                                    │  Priority Queue     │
+                                    └─────────┬──────────┘
+                                              │
+                                    ┌─────────▼──────────┐
+                                    │  RiotQueueProcessor │
+                                    │  1. Check Redis cache│
+                                    │  2. Wait rate limit  │
+                                    │  3. HTTP call        │
+                                    │  4. Set Redis cache  │
+                                    └─────────┬──────────┘
+                                              │
+                          ┌───────────────────┼───────────────────┐
+                          │                   │                   │
+                ┌─────────▼──────┐  ┌────────▼───────┐  ┌───────▼──────┐
+                │ RiotRateLimiter│  │  RiotCacheService│  │  HttpService │
+                │ Lua script Redis│  │  Redis GET/SET  │  │  (axios)     │
+                │ 15/s + 75/2min │  │  TTL por tipo   │  │              │
+                └────────────────┘  └─────────────────┘  └──────────────┘
+```
+
 ### Módulos NestJS
+
+**`shared/` — Infraestrutura transversal (`@Global()`)**
+- `DatabaseModule` — PrismaService
+- `HttpModule` — wrapper axios
+- `RedisModule` — conexão ioredis compartilhada
+- `RiotCacheModule` — cache Redis para respostas da Riot API
+- `RiotQueueModule` — BullMQ + processor + rate limiter
+
+**`modules/` — Features de domínio**
 - `AuthModule` — Better Auth (Google + Discord OAuth)
-- `UserModule` — perfis, amizades
-- `ChampionshipModule` — CRUD campeonatos, convites
-- `RiotModule` — client API, rate limiting
-- `MatchModule` — processamento de partidas, pontuação
-- `QueueModule` — BullMQ jobs para polling
-- `CacheModule` — Redis cache layer
+- `UserModule` — perfil do usuário
+- `RiotAccountModule` — vinculação + verificação de conta Riot
+- `ChampionshipModule` — campeonatos *(futuro)*
+- `MatchModule` — processamento de partidas *(futuro)*
+
+---
 
 ## Padrões e Convenções
 
@@ -59,14 +98,32 @@ O projeto já possui monorepo Turborepo configurado com Next.js 16, NestJS 11, P
 
 ```
 src/
-  shared/              ← utilitários de infraestrutura, não são entidades de domínio
+  shared/                        ← infraestrutura transversal, sempre @Global()
     http/
-      http.module.ts   ← @Global(), wraps @nestjs/axios
-      http.service.ts  ← abstração sobre Axios (Promises, logging, error handling)
+      http.module.ts
+      http.service.ts
+    redis/
+      redis.module.ts            ← provê REDIS_CLIENT (ioredis)
+      redis.constants.ts
+    riot-cache/
+      riot-cache.module.ts
+      riot-cache.service.ts      ← get/set/invalidate + key builders estáticos
+      riot-cache.constants.ts    ← TTLs e prefixos
+    riot-queue/
+      riot-queue.module.ts
+      riot-queue.service.ts      ← enqueue() + waitUntilFinished()
+      riot-queue.processor.ts    ← BullMQ worker
+      riot-queue.types.ts        ← RiotJobPriority, interfaces
+      riot-rate-limiter.service.ts ← dual sliding window via Lua
+    riot/
+      riot-api.module.ts
+      riot-api.service.ts        ← métodos públicos (getAccountByRiotId, getSummonerByPuuid)
+      riot-api.types.ts
+      riot-region.enum.ts
   database/
-    database.module.ts ← @Global(), exporta PrismaService
+    database.module.ts
     prisma.service.ts
-  modules/             ← features de domínio da aplicação
+  modules/                       ← features de domínio, nunca @Global()
     <feature>/
       <feature>.module.ts
       <feature>.controller.ts
@@ -75,37 +132,13 @@ src/
         <feature>.repository.ts        ← abstract class
         prisma-<feature>.repository.ts ← implementação Prisma
       dto/
-        <feature>-response.dto.ts      ← tipo de retorno documentado
+        <feature>-response.dto.ts
         create-<feature>.dto.ts
         update-<feature>.dto.ts
+      guards/                          ← guards específicos da feature
 ```
 
-> **Regra:** módulos em `shared/` são infraestrutura transversal (HTTP client, cache, fila, etc.) e registrados como `@Global()`. Módulos em `modules/` são features de domínio — nunca globais.
-
----
-
-### HttpModule (`shared/http`)
-
-Módulo global que encapsula o `@nestjs/axios`. Qualquer módulo que precise fazer chamadas HTTP externas injeta `HttpService` — sem importar `HttpModule` individualmente.
-
-- Retorna **Promises** (converte Observables via `firstValueFrom`) — sem RxJS nos consumers
-- Erros Axios são logados com método + URL + status e relançados para o caller tratar (ex.: `isAxiosError` para checar `status`, `headers['retry-after']`, etc.)
-- Configurado com `timeout: 10s` e `maxRedirects: 3` por padrão
-
-```typescript
-// Uso em qualquer service — sem importar HttpModule no módulo local
-@Injectable()
-export class RiotService {
-  constructor(private readonly http: HttpService) {}
-
-  getSummoner(puuid: string) {
-    return this.http.get<SummonerDto>(
-      `${RIOT_BASE_URL}/summoner/v4/summoners/by-puuid/${puuid}`,
-      { headers: { 'X-Riot-Token': process.env.RIOT_API_KEY } }
-    );
-  }
-}
-```
+> **Regra:** módulos em `shared/` são infraestrutura transversal e registrados como `@Global()`. Módulos em `modules/` são features de domínio — nunca globais.
 
 ---
 
@@ -121,9 +154,9 @@ Responsabilidade única: **acesso direto ao banco**. Sem regras de negócio, sem
 ```typescript
 // feature.repository.ts
 export abstract class FeatureRepository {
-  abstract findById(id: string): Promise<FeatureResponseDto | null>;
-  abstract create(data: CreateFeatureDto): Promise<FeatureResponseDto>;
-  abstract update(id: string, data: UpdateFeatureDto): Promise<FeatureResponseDto>;
+  abstract findById(id: string): Promise<Feature | null>;
+  abstract create(data: CreateFeatureData): Promise<Feature>;
+  abstract update(id: string, data: UpdateFeatureData): Promise<Feature>;
   abstract delete(id: string): Promise<void>;
 }
 
@@ -177,6 +210,7 @@ Responsabilidade única: **camada HTTP**. Sem regras de negócio, sem acesso a r
 - Lida com `@Param`, `@Body`, `@Query`, `@Session`
 - Define status codes (`@HttpCode`) e decorators Swagger
 - Autenticação via `@Session()` do `@thallesp/nestjs-better-auth` — todas as rotas são protegidas por padrão; usar `@AllowAnonymous()` para rotas públicas
+- Rotas que chamam a Riot API devem ter `@Throttle` com limites específicos
 
 ```typescript
 @ApiTags('feature')
@@ -201,14 +235,14 @@ export class FeatureController {
 
 ### DTOs
 
-**Request DTOs** — validação com `class-validator` + documentação com `@ApiProperty`:
+**Request DTOs** — validação com `class-validator` + documentação com `@ApiProperty`. Usar `declare` por causa do `strictPropertyInitialization`:
 
 ```typescript
 export class CreateFeatureDto {
   @ApiProperty({ example: 'valor' })
   @IsString()
   @MaxLength(100)
-  name: string;
+  declare name: string;
 
   @ApiPropertyOptional({ example: 'opcional' })
   @IsOptional()
@@ -217,7 +251,7 @@ export class CreateFeatureDto {
 }
 ```
 
-**Response DTOs** — usam `declare` por causa do `strictPropertyInitialization`:
+**Response DTOs** — usam `declare` em todos os campos:
 
 ```typescript
 export class FeatureResponseDto {
@@ -272,6 +306,215 @@ Cada novo módulo deve registrar sua tag no `DocumentBuilder` em `main.ts`:
 
 ---
 
+### HttpModule (`shared/http`)
+
+Módulo global que encapsula o `@nestjs/axios`. Qualquer módulo que precise fazer chamadas HTTP externas injeta `HttpService`.
+
+> ⚠️ Para chamadas à Riot API, **nunca usar `HttpService` diretamente**. Usar `RiotApiService`, que gerencia fila, cache e rate limiting automaticamente.
+
+- Retorna **Promises** (converte Observables via `firstValueFrom`)
+- Erros Axios são logados e relançados para o caller tratar
+- Configurado com `timeout: 10s` e `maxRedirects: 3`
+
+---
+
+### Riot API — Rate Limiting, Fila e Cache
+
+#### Limites da Development Key
+- **20 req/s** (usado com margem: **15 req/s**)
+- **100 req/2min** (usado com margem: **75 req/2min**)
+
+#### Como funciona
+
+Toda chamada passa pelo `RiotQueueService.enqueue()`:
+
+1. **Cache check**: o processor verifica o Redis antes de qualquer chamada HTTP
+2. **Rate limiter**: Lua script atômico no Redis com dual sliding window:
+   - `riot:rate:1s` — counter com PEXPIRE 1000ms
+   - `riot:rate:2m` — sorted set de timestamps (janela deslizante)
+3. **Chamada HTTP** via `HttpService`
+4. **429 dinâmico**: lê `Retry-After`, pausa a fila (`riot:rate:paused`) e retenta via BullMQ
+5. **Cache set**: salva resposta no Redis com TTL configurado
+
+#### Prioridades da fila
+
+| Prioridade | Valor | Uso |
+|------------|-------|-----|
+| `CRITICAL` | 1 | Ações do usuário (create, verify, update, refresh) |
+| `NORMAL` | 5 | Polling de partidas *(futuro)* |
+| `LOW` | 10 | Manutenção/batch *(futuro)* |
+
+#### TTLs de cache
+
+| Dado | Key Redis | TTL |
+|------|-----------|-----|
+| Account (gameName/tagLine) | `riot:cache:account:{region}:{name}:{tag}` | 1h |
+| Summoner (PUUID) | `riot:cache:summoner:{platform}:{puuid}` | 1h |
+| Match IDs | `riot:cache:match-ids:{region}:{puuid}` | 5min *(futuro)* |
+| Match detail | `riot:cache:match:{matchId}` | 24h *(futuro, imutável)* |
+
+#### Rate limiting nas rotas (Throttler)
+
+O `@nestjs/throttler` protege contra abuso nas rotas que disparam chamadas à Riot API:
+
+| Rota | short (1s) | medium (1min) |
+|------|-----------|--------------|
+| `POST /riot-accounts` | 2 req | 5 req |
+| `POST /riot-accounts/me/verify` | 2 req | 10 req |
+| `PATCH /riot-accounts/me` | 2 req | 5 req |
+| `POST /riot-accounts/me/refresh` | 1 req | 5 req |
+| `GET /riot-accounts/me` | 5 req (global) | 30 req (global) |
+
+```typescript
+// Exemplo de uso no controller
+@Post()
+@Throttle({ short: { limit: 2, ttl: 1000 }, medium: { limit: 5, ttl: 60000 } })
+create(@Session() session: UserSession, @Body() dto: CreateRiotAccountDto) {
+  return this.riotAccountService.create(session.user.id, dto);
+}
+```
+
+---
+
+## Fluxos de Usuário
+
+### Fluxo 1 — Cadastro e Login
+
+```
+1. Usuário acessa o frontend
+2. Clica em "Entrar com Google" ou "Entrar com Discord"
+3. Better Auth redireciona para o OAuth provider
+4. Callback recebido → sessão criada no banco (tabelas user + session)
+5. Cookie better-auth.session_token salvo no browser
+6. Usuário redirecionado para o dashboard
+   └── Se não tem conta Riot vinculada → redirecionado para vinculação
+```
+
+**Rotas:** `GET /api/auth/sign-in/social` → callback → `GET /api/auth/get-session`
+
+---
+
+### Fluxo 2 — Vinculação de Conta Riot (2 etapas)
+
+#### Etapa 1 — Iniciar vinculação
+
+```
+POST /api/riot-accounts
+Body: { gameName: "Faker", tagLine: "KR1", region: "kr" }
+
+1. Verifica se usuário já tem conta vinculada → 409 se sim
+2. [Riot API] getAccountByRiotId(region, gameName, tagLine)
+   └── Vai para a fila BullMQ com prioridade CRITICAL
+   └── Rate limiter aguarda slot disponível
+   └── Chama GET /riot/account/v1/accounts/by-riot-id/{name}/{tag}
+   └── 404 da Riot → NotFoundException("Riot account not found")
+3. Verifica se PUUID já está vinculado a outro usuário → 409 se sim
+4. [Riot API] getSummonerByPuuid(platform, puuid)
+   └── Obtém profileIconId atual do invocador
+5. Gera verificationIconId aleatório (diferente do ícone atual)
+6. Salva no banco: verified=false, verificationIconId=<gerado>
+
+Resposta 201:
+{
+  "id": "...",
+  "gameName": "Faker",
+  "tagLine": "KR1",
+  "region": "kr",
+  "verified": false,
+  "verificationIconId": 29,   ← frontend exibe: "Troque seu ícone para #29"
+  ...
+}
+```
+
+#### Etapa 2 — Confirmar verificação
+
+```
+POST /api/riot-accounts/me/verify
+
+1. Busca conta não verificada do usuário → 404 se não existir
+2. Verifica se já foi verificada → 409 se sim
+3. [Riot API] getSummonerByPuuid(platform, puuid)
+   └── Obtém profileIconId ATUAL do invocador no servidor Riot
+4. Compara: profileIconId === verificationIconId?
+   └── Não → 400: "Profile icon does not match. Expected icon #29, but found #4567"
+   └── Sim → continua
+5. Atualiza no banco:
+   - verified = true
+   - verificationIconId = null  (limpa o campo)
+   - profileIconId, summonerLevel, summonerId (dados atualizados)
+
+Resposta 200:
+{
+  "verified": true,
+  "verificationIconId": null,
+  "profileIconId": 29,
+  ...
+}
+```
+
+**Fluxo completo no frontend:**
+```
+1. Usuário preenche gameName + tagLine + region → POST /riot-accounts
+2. Frontend recebe verificationIconId (ex: 29)
+3. Frontend exibe: "Acesse o cliente do LoL → Perfil → Ícone → selecione o ícone #29"
+4. Usuário troca o ícone no jogo
+5. Usuário clica em "Verificar" → POST /riot-accounts/me/verify
+6. Se ícone correto → conta verificada ✓
+7. Se ícone errado → mensagem de erro, pode tentar novamente (limite: 10x/min)
+```
+
+---
+
+### Fluxo 3 — Atualizar gameName/tagLine
+
+```
+PATCH /api/riot-accounts/me
+Body: { gameName: "NewName", tagLine: "BR1" }
+
+1. Busca conta vinculada → 404 se não existir
+2. [Riot API] getAccountByRiotId(region, newGameName, newTagLine)
+3. Compara PUUID retornado com PUUID salvo no banco
+   └── Diferente → 400: "PUUID mismatch — new name points to a different account"
+   └── Igual → é a mesma conta, só mudou o nome (Riot permite renomear)
+4. Atualiza gameName, tagLine, profileIconId, summonerLevel
+
+Resposta 200: dados atualizados
+```
+
+---
+
+### Fluxo 4 — Refresh de dados do invocador
+
+```
+POST /api/riot-accounts/me/refresh
+
+1. Busca conta vinculada → 404 se não existir
+2. [Riot API] getSummonerByPuuid(platform, puuid)
+3. Atualiza profileIconId, summonerLevel, summonerId
+
+Útil para: exibir ícone de perfil atualizado no ranking do campeonato
+```
+
+---
+
+### Fluxo 5 — Polling de Partidas *(futuro)*
+
+```
+CRON (5 min) → Lista PUUIDs de campeonatos ACTIVE
+  → Enfileira job "fetch-matches" por PUUID (prioridade NORMAL)
+    → Worker:
+      1. GET match IDs by PUUID (cache 5min)
+      2. Filtra: após startDate + RANKED_SOLO_5x5
+      3. Para cada match novo:
+         a. GET match details (cache 24h)
+         b. Salva Match + MatchParticipant
+         c. Calcula pontos com pesos do Championship
+         d. Salva ChampionshipMatchScore
+         e. Atualiza totalPoints do ChampionshipMember
+```
+
+---
+
 ## Schema do Banco (Prisma)
 
 ### Tabelas Better Auth (auto-gerenciadas)
@@ -280,114 +523,106 @@ Cada novo módulo deve registrar sua tag no `DocumentBuilder` em `main.ts`:
 ### Tabelas da Aplicação
 
 **RiotAccount** — vincula conta Riot ao usuário
-- `id`, `userId`, `gameName`, `tagLine`, `puuid` (unique), `summonerId`, `region`, `profileIconId`, `summonerLevel`
+- `id`, `userId`, `gameName`, `tagLine`, `puuid` (unique), `summonerId`, `region` (RiotPlatform)
+- `profileIconId`, `summonerLevel`
+- `verified` (boolean, default false) — conta confirmada via ícone de perfil
+- `verificationIconId` (int, nullable) — ícone temporário para verificação
+- Unique: `[userId, gameName, tagLine]`
 
-**Friendship** — sistema de amizades
+**Friendship** — sistema de amizades *(futuro)*
 - `id`, `requesterId`, `addresseeId`, `status` (PENDING/ACCEPTED/REJECTED)
 - Unique constraint: `[requesterId, addresseeId]`
 
-**Championship** — campeonato criado pelo usuário
+**Championship** — campeonato criado pelo usuário *(futuro)*
 - `id`, `name`, `ownerId`, `startDate`, `endDate`, `status` (DRAFT/ACTIVE/FINISHED), `gameMode`
 - Pesos configuráveis: `killPoints` (3), `deathPoints` (-1), `assistPoints` (1), `winPoints` (5), `csPerMinPoints` (0.5)
 
-**ChampionshipMember** — participantes do campeonato
+**ChampionshipMember** — participantes do campeonato *(futuro)*
 - `id`, `championshipId`, `userId`, `riotAccountId`, `role` (OWNER/MEMBER), `inviteStatus` (PENDING/ACCEPTED), `totalPoints`
 - Unique: `[championshipId, userId]`
 
-**Match** — partida do LoL (cacheada do Riot API)
+**Match** — partida do LoL (cacheada do Riot API) *(futuro)*
 - `id`, `riotMatchId` (unique), `gameStartTime`, `gameDuration`, `gameMode`
 
-**MatchParticipant** — stats de um jogador numa partida
+**MatchParticipant** — stats de um jogador numa partida *(futuro)*
 - `id`, `matchId`, `puuid`, `championName`, `kills`, `deaths`, `assists`, `cs`, `win`, `gameDuration`
 
-**ChampionshipMatchScore** — pontuação calculada
+**ChampionshipMatchScore** — pontuação calculada *(futuro)*
 - `id`, `championshipMemberId`, `matchId`, `points`, `breakdown` (JSON)
 - Unique: `[championshipMemberId, matchId]`
 
 ---
 
-## Fluxo de Polling (Core)
+## Riot API Endpoints Utilizados
 
-Como você usará uma Development Key inicialmente, seus limites são baixos:
-
-- 20 requests a cada 1 segundo.
-
-- 100 requests a cada 2 minutos.
-
-```
-CRON (5 min) → Lista PUUIDs de campeonatos ACTIVE
-  → Enfileira job "fetch-matches" por PUUID no BullMQ
-    → Worker (rate limit 15 req/s, concurrency 5):
-      1. GET match IDs by PUUID (cache 5min)
-      2. Filtra: após startDate + RANKED_SOLO_5x5
-      3. Para cada match novo:
-         a. GET match details (cache 24h)
-         b. Salva Match + MatchParticipant
-         c. Calcula pontos com pesos do Championship
-         d. Salva ChampionshipMatchScore
-         e. Atualiza totalPoints
-```
-
-### Estratégia de Cache (Redis)
-- `riot:matches:{puuid}` → match IDs, TTL 5 min
-- `riot:match:{matchId}` → match details, TTL 24h (imutável)
-- `riot:summoner:{puuid}` → summoner data, TTL 1h
-
-### Proteções contra Rate Limit Block
-1. BullMQ rate limiter a 15 req/s (75% do limite de 20/s)
-2. Leitura de headers `X-Rate-Limit-Count` e `Retry-After`
-3. Backoff exponencial em HTTP 429
-4. Cache agressivo — match details nunca mudam
-5. Deduplicação — skip matches já processados no DB
-6. Margem de segurança no limite de 100 req/2min (usar ~75)
-
-### Riot API Endpoints Utilizados
-- `GET /riot/account/v1/accounts/by-riot-id/{gameName}/{tagLine}` — vincular conta
-- `GET /lol/summoner/v4/summoners/by-puuid/{puuid}` — dados do invocador
-- `GET /lol/match/v5/matches/by-puuid/{puuid}/ids?type=ranked&startTime={epoch}` — match IDs
-- `GET /lol/match/v5/matches/{matchId}` — detalhes da partida
+| Endpoint | Roteamento | Uso |
+|----------|-----------|-----|
+| `GET /riot/account/v1/accounts/by-riot-id/{name}/{tag}` | Regional (americas/europe/asia/sea) | Vincular conta, validar gameName#tag |
+| `GET /lol/summoner/v4/summoners/by-puuid/{puuid}` | Platform (br1/kr/euw1...) | Dados do invocador, verificação por ícone |
+| `GET /lol/match/v5/matches/by-puuid/{puuid}/ids` | Regional | Match IDs para polling *(futuro)* |
+| `GET /lol/match/v5/matches/{matchId}` | Regional | Detalhes da partida *(futuro)* |
 
 ---
 
-## Fluxos Principais
+## Variáveis de Ambiente
 
-### Login
-1. Usuário → "Login com Google/Discord"
-2. Better Auth → OAuth redirect
-3. Callback → sessão criada
-4. Usuário vincula Riot ID (gameName#tagLine)
-5. Backend valida via Account V1 e salva PUUID
+```bash
+# Database
+DATABASE_URL=postgresql://user:pass@localhost:5432/racing_of_legends
 
-### Criar Campeonato
-1. Preenche nome, datas, pesos de pontuação
-2. Convida amigos (da lista de amizades)
-3. Amigos aceitam convite
-4. No startDate → status ACTIVE → polling inicia
+# Auth
+BETTER_AUTH_SECRET=          # openssl rand -base64 32
+BETTER_AUTH_URL=http://localhost:3000
+FRONTEND_URL=http://localhost:3001
 
-### Ranking
-1. Query: `ChampionshipMember ORDER BY totalPoints DESC`
-2. Detail: lista `ChampionshipMatchScore` por membro
+# OAuth
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+DISCORD_CLIENT_ID=
+DISCORD_CLIENT_SECRET=
 
-## Dependências a Instalar
+# Riot Games
+RIOT_API_KEY=
 
-### Backend (apps/api)
+# Redis
+REDIS_URL=redis://localhost:6379
+REDIS_HOST=localhost
+REDIS_PORT=6379
+REDIS_PASSWORD=
+
+# Riot Rate Limiting (margem 75% do limite real)
+RIOT_RATE_LIMIT_PER_SECOND=15   # real: 20/s
+RIOT_RATE_LIMIT_PER_WINDOW=75   # real: 100/2min
+RIOT_RATE_LIMIT_WINDOW_MS=120000
 ```
-bullmq ioredis                       # queue + cache
-axios                                # HTTP client Riot API
-@nestjs/schedule                     # cron jobs
-@nestjs/bullmq                       # BullMQ integration
+
+---
+
+## Docker
+
+```bash
+# Subir todos os serviços (Postgres + Redis + API + Web)
+docker compose up
+
+# Apenas infraestrutura (desenvolvimento local)
+docker compose up postgres redis
 ```
+
+Serviços:
+- `postgres` — PostgreSQL 16 em `:5432`, healthcheck via `pg_isready`
+- `redis` — Redis 7 em `:6379`, healthcheck via `redis-cli ping`, dados persistidos em volume
+- `api` — NestJS em `:3000`, aguarda postgres + redis estarem healthy
+- `web` — Next.js em `:3001`
 
 ---
 
 ## Verificação
 
 1. **Auth**: Login via Google/Discord, sessão persistida, logout funciona
-2. **Riot Account**: Vincular conta com Riot ID válido, PUUID salvo
-3. **Amizades**: Enviar pedido, aceitar, listar amigos
-4. **Campeonato**: Criar, convidar amigos, aceitar convite
-5. **Polling**: Verificar que jobs BullMQ executam a cada 5 min para campeonatos ACTIVE
-6. **Rate Limiting**: Monitorar via Bull Board que requests ficam dentro de 15/s
-7. **Pontuação**: Após uma partida ranked, pontos aparecem no ranking do campeonato
-8. **Cache**: Verificar Redis keys com TTLs corretos
-9. **Docker**: `docker compose up` sobe tudo (Postgres + Redis + API + Web)
+2. **Riot Account**: Vincular conta → receber `verificationIconId` → trocar ícone → verificar
+3. **Rate Limiting**: Spam em `POST /riot-accounts` → 429 após 5 req/min por IP
+4. **Cache**: Segunda chamada para o mesmo account retorna mais rápido (log `Cache hit`)
+5. **Rate limiter Redis**: `redis-cli keys "riot:rate:*"` mostra as keys sendo criadas
+6. **Swagger**: Todos os endpoints documentados em `http://localhost:3000/docs`
+7. **Docker**: `docker compose up` sobe tudo, API aguarda Redis + Postgres saudáveis
+8. **Guard `@HasRiotAccount()`**: Rotas protegidas retornam 403 sem conta verificada
