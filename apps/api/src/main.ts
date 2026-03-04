@@ -1,6 +1,7 @@
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
+import { Logger } from 'nestjs-pino';
 import { useContainer } from 'class-validator';
 import helmet from 'helmet';
 import { AppModule } from './app.module';
@@ -9,10 +10,9 @@ import { betterAuthPaths } from './modules/auth/auth-swagger.paths';
 process.env.TZ = 'UTC';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, {
-    bodyParser: false,
-    logger: ['error', 'warn', 'log']
-  });
+  const app = await NestFactory.create(AppModule, { bodyParser: false });
+
+  app.useLogger(app.get(Logger));
 
   app.enableCors({
     origin: process.env.FRONTEND_URL ?? 'http://localhost:3001',
@@ -41,6 +41,7 @@ async function bootstrap() {
       'API do Racing of Legends — Plataforma competitiva para League of Legends. Permite que usuários criem campeonatos entre amigos, acompanhando pontuação baseada em KDA de partidas ranked. Integra com a Riot Games API.'
     )
     .setVersion('1.0')
+    .addTag('health', 'Saúde da aplicação')
     .addTag('auth', 'Autenticação OAuth via Better Auth')
     .addTag('users', 'Gerenciamento de usuários')
     .addTag('riot-accounts', 'Vinculação de contas Riot Games')
