@@ -38,7 +38,7 @@ export class RiotQueueProcessor extends WorkerHost {
 
     // 3. Execute HTTP call
     try {
-      const data = await this.http.get(url, { headers });
+      const data = await this.http.get<unknown>(url, { headers });
 
       // 4. Cache on success
       if (cacheKey && cacheTtl && data) {
@@ -57,7 +57,9 @@ export class RiotQueueProcessor extends WorkerHost {
 
         // 429 — pause rate limiter and throw for BullMQ retry
         if (status === 429) {
-          const retryAfter = error.response?.headers?.['retry-after'];
+          const retryAfter = error.response?.headers?.['retry-after'] as
+            | string
+            | undefined;
           const pauseMs = retryAfter ? parseInt(retryAfter, 10) * 1000 : 10_000;
           await this.rateLimiter.pause(pauseMs);
           this.logger.warn(`Riot API 429 on ${url} — pausing ${pauseMs}ms`);

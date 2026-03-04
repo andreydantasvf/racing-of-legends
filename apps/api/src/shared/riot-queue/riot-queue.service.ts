@@ -46,8 +46,11 @@ export class RiotQueueService implements OnModuleInit, OnModuleDestroy {
     });
 
     try {
-      const result = await job.waitUntilFinished(this.queueEvents, timeout);
-      return result as RiotApiJobResult<T>;
+      const result = (await job.waitUntilFinished(
+        this.queueEvents,
+        timeout
+      )) as RiotApiJobResult<T>;
+      return result;
     } catch (error) {
       const message = String(error);
 
