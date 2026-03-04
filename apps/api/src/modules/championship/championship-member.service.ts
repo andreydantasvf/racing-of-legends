@@ -8,10 +8,13 @@ import {
 import { FriendshipService } from '../friendship/friendship.service';
 import { RiotAccountService } from '../riot-account/riot-account.service';
 import { ChampionshipService } from './championship.service';
+import { ChampionshipScoreService } from './championship-score.service';
 import type { ChampionshipMemberResponseDto } from './dto/championship-member-response.dto';
+import type { ChampionshipScoreResponseDto } from './dto/championship-score-response.dto';
 import type { InviteMemberDto } from './dto/invite-member.dto';
 import { ChampionshipMemberRepository } from './repositories/championship-member.repository';
 import { ChampionshipRepository } from './repositories/championship.repository';
+import { PaginatedResponseDto } from '../../shared/dto/paginated-response.dto';
 
 @Injectable()
 export class ChampionshipMemberService {
@@ -20,7 +23,8 @@ export class ChampionshipMemberService {
     private readonly championshipRepository: ChampionshipRepository,
     private readonly championshipService: ChampionshipService,
     private readonly friendshipService: FriendshipService,
-    private readonly riotAccountService: RiotAccountService
+    private readonly riotAccountService: RiotAccountService,
+    private readonly scoreService: ChampionshipScoreService
   ) {}
 
   async invite(
@@ -78,10 +82,33 @@ export class ChampionshipMemberService {
 
   async findByChampionshipId(
     championshipId: string,
-    userId: string
-  ): Promise<ChampionshipMemberResponseDto[]> {
+    userId: string,
+    page: number,
+    limit: number
+  ): Promise<PaginatedResponseDto<ChampionshipMemberResponseDto>> {
     await this.championshipService.assertMember(championshipId, userId);
-    return this.memberRepository.findByChampionshipId(championshipId);
+    const skip = (page - 1) * limit;
+    const [data, total] = await Promise.all([
+      this.memberRepository.findByChampionshipId(championshipId, {
+        skip,
+        take: limit
+      }),
+      this.memberRepository.countByChampionshipId(championshipId)
+    ]);
+    return new PaginatedResponseDto(data, total, page, limit);
+  }
+
+  async getMemberScores(
+    championshipId: string,
+    memberId: string,
+    userId: string,
+    page: number,
+    limit: number
+  ): Promise<PaginatedResponseDto<ChampionshipScoreResponseDto>> {
+    await this.championshipService.assertMember(championshipId, userId);
+    const member = await this.findMemberOrThrow(memberId);
+    this.assertBelongsToChampionship(member, championshipId);
+    return this.scoreService.findByMemberId(memberId, page, limit);
   }
 
   async accept(

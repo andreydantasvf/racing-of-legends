@@ -11,6 +11,7 @@ import type { CreateChampionshipDto } from './dto/create-championship.dto';
 import type { UpdateChampionshipDto } from './dto/update-championship.dto';
 import { ChampionshipMemberRepository } from './repositories/championship-member.repository';
 import { ChampionshipRepository } from './repositories/championship.repository';
+import { PaginatedResponseDto } from '../../shared/dto/paginated-response.dto';
 
 @Injectable()
 export class ChampionshipService {
@@ -104,13 +105,24 @@ export class ChampionshipService {
 
   async findByUserId(
     userId: string,
-    status?: string
-  ): Promise<ChampionshipResponseDto[]> {
-    const championships = await this.championshipRepository.findByUserId(
-      userId,
-      status
+    status?: string,
+    page?: number,
+    limit?: number
+  ): Promise<PaginatedResponseDto<ChampionshipResponseDto>> {
+    const p = page ?? 1;
+    const l = limit ?? 20;
+    const skip = (p - 1) * l;
+    const [championships, total] = await Promise.all([
+      this.championshipRepository.findByUserId(userId, status, {
+        skip,
+        take: l
+      }),
+      this.championshipRepository.countByUserId(userId, status)
+    ]);
+    const data = await Promise.all(
+      championships.map(c => this.toResponseDto(c))
     );
-    return Promise.all(championships.map(c => this.toResponseDto(c)));
+    return new PaginatedResponseDto(data, total, p, l);
   }
 
   async findById(id: string, userId: string): Promise<ChampionshipResponseDto> {

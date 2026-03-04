@@ -99,6 +99,9 @@ export class ChampionshipPollingService {
     );
     const newMatchIds = matchIds.filter(id => !processedIds.includes(id));
 
+    // Always update lastPolledAt, even when no new matches
+    await this.memberRepository.updateLastPolledAt(member.id);
+
     if (newMatchIds.length === 0) return;
 
     this.logger.log(

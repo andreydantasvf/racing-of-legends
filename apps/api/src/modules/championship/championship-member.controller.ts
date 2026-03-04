@@ -8,7 +8,8 @@ import {
   Param,
   ParseUUIDPipe,
   Patch,
-  Post
+  Post,
+  Query
 } from '@nestjs/common';
 import {
   ApiConflictResponse,
@@ -19,6 +20,7 @@ import {
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
+  ApiQuery,
   ApiTags,
   ApiUnauthorizedResponse
 } from '@nestjs/swagger';
@@ -26,7 +28,10 @@ import { Session } from '@thallesp/nestjs-better-auth';
 import type { UserSession } from '@thallesp/nestjs-better-auth';
 import { ChampionshipMemberService } from './championship-member.service';
 import { ChampionshipMemberResponseDto } from './dto/championship-member-response.dto';
+import { ChampionshipScoreResponseDto } from './dto/championship-score-response.dto';
 import { InviteMemberDto } from './dto/invite-member.dto';
+import { PaginationQueryDto } from '../../shared/dto/pagination-query.dto';
+import { PaginatedResponseDto } from '../../shared/dto/paginated-response.dto';
 
 @ApiTags('championship-members')
 @ApiCookieAuth('cookie-auth')
@@ -57,15 +62,20 @@ export class ChampionshipMemberController {
 
   @Get()
   @ApiOperation({ summary: 'Listar membros e pontuações (apenas membros)' })
-  @ApiOkResponse({ type: [ChampionshipMemberResponseDto] })
+  @ApiOkResponse({ type: PaginatedResponseDto })
+  @ApiQuery({ name: 'page', required: false, example: 1 })
+  @ApiQuery({ name: 'limit', required: false, example: 20 })
   @ApiForbiddenResponse({ description: 'Você não é membro deste campeonato' })
   findAll(
     @Session() session: UserSession,
-    @Param('championshipId', ParseUUIDPipe) championshipId: string
-  ): Promise<ChampionshipMemberResponseDto[]> {
+    @Param('championshipId', ParseUUIDPipe) championshipId: string,
+    @Query() query: PaginationQueryDto
+  ): Promise<PaginatedResponseDto<ChampionshipMemberResponseDto>> {
     return this.memberService.findByChampionshipId(
       championshipId,
-      session.user.id
+      session.user.id,
+      query.page,
+      query.limit
     );
   }
 
@@ -100,6 +110,31 @@ export class ChampionshipMemberController {
       championshipId,
       memberId,
       session.user.id
+    );
+  }
+
+  @Get(':memberId/scores')
+  @ApiOperation({
+    summary:
+      'Histórico de scores de um membro no campeonato (qualquer membro pode ver)'
+  })
+  @ApiOkResponse({ type: PaginatedResponseDto })
+  @ApiQuery({ name: 'page', required: false, example: 1 })
+  @ApiQuery({ name: 'limit', required: false, example: 20 })
+  @ApiForbiddenResponse({ description: 'Você não é membro deste campeonato' })
+  @ApiNotFoundResponse({ description: 'Membro não encontrado' })
+  getMemberScores(
+    @Session() session: UserSession,
+    @Param('championshipId', ParseUUIDPipe) championshipId: string,
+    @Param('memberId', ParseUUIDPipe) memberId: string,
+    @Query() query: PaginationQueryDto
+  ): Promise<PaginatedResponseDto<ChampionshipScoreResponseDto>> {
+    return this.memberService.getMemberScores(
+      championshipId,
+      memberId,
+      session.user.id,
+      query.page,
+      query.limit
     );
   }
 

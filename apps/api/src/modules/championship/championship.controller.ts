@@ -31,6 +31,8 @@ import { ChampionshipService } from './championship.service';
 import { ChampionshipResponseDto } from './dto/championship-response.dto';
 import { CreateChampionshipDto } from './dto/create-championship.dto';
 import { UpdateChampionshipDto } from './dto/update-championship.dto';
+import { PaginationQueryDto } from '../../shared/dto/pagination-query.dto';
+import { PaginatedResponseDto } from '../../shared/dto/paginated-response.dto';
 
 @ApiTags('championships')
 @ApiCookieAuth('cookie-auth')
@@ -56,17 +58,25 @@ export class ChampionshipController {
 
   @Get()
   @ApiOperation({ summary: 'Listar meus campeonatos' })
-  @ApiOkResponse({ type: [ChampionshipResponseDto] })
+  @ApiOkResponse({ type: PaginatedResponseDto })
   @ApiQuery({
     name: 'status',
     required: false,
     enum: ['DRAFT', 'ACTIVE', 'FINISHED']
   })
+  @ApiQuery({ name: 'page', required: false, example: 1 })
+  @ApiQuery({ name: 'limit', required: false, example: 20 })
   findAll(
     @Session() session: UserSession,
-    @Query('status') status?: string
-  ): Promise<ChampionshipResponseDto[]> {
-    return this.championshipService.findByUserId(session.user.id, status);
+    @Query('status') status?: string,
+    @Query() query?: PaginationQueryDto
+  ): Promise<PaginatedResponseDto<ChampionshipResponseDto>> {
+    return this.championshipService.findByUserId(
+      session.user.id,
+      status,
+      query?.page,
+      query?.limit
+    );
   }
 
   @Get(':id')
