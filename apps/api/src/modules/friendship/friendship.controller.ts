@@ -8,7 +8,8 @@ import {
   Param,
   ParseUUIDPipe,
   Patch,
-  Post
+  Post,
+  Query
 } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
@@ -20,6 +21,7 @@ import {
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
+  ApiQuery,
   ApiTags,
   ApiTooManyRequestsResponse,
   ApiUnauthorizedResponse
@@ -29,6 +31,8 @@ import type { UserSession } from '@thallesp/nestjs-better-auth';
 import { CreateFriendshipDto } from './dto/create-friendship.dto';
 import { FriendshipResponseDto } from './dto/friendship-response.dto';
 import { FriendshipService } from './friendship.service';
+import { PaginationQueryDto } from '../../shared/dto/pagination-query.dto';
+import { PaginatedResponseDto } from '../../shared/dto/paginated-response.dto';
 
 @ApiTags('friendships')
 @ApiCookieAuth('cookie-auth')
@@ -55,29 +59,50 @@ export class FriendshipController {
 
   @Get()
   @ApiOperation({ summary: 'Listar amigos (status ACCEPTED)' })
-  @ApiOkResponse({ type: [FriendshipResponseDto] })
+  @ApiOkResponse({ type: PaginatedResponseDto })
+  @ApiQuery({ name: 'page', required: false, example: 1 })
+  @ApiQuery({ name: 'limit', required: false, example: 20 })
   findFriends(
-    @Session() session: UserSession
-  ): Promise<FriendshipResponseDto[]> {
-    return this.friendshipService.findFriends(session.user.id);
+    @Session() session: UserSession,
+    @Query() query: PaginationQueryDto
+  ): Promise<PaginatedResponseDto<FriendshipResponseDto>> {
+    return this.friendshipService.findFriends(
+      session.user.id,
+      query.page,
+      query.limit
+    );
   }
 
   @Get('pending')
   @ApiOperation({ summary: 'Pedidos de amizade recebidos pendentes' })
-  @ApiOkResponse({ type: [FriendshipResponseDto] })
+  @ApiOkResponse({ type: PaginatedResponseDto })
+  @ApiQuery({ name: 'page', required: false, example: 1 })
+  @ApiQuery({ name: 'limit', required: false, example: 20 })
   findPendingReceived(
-    @Session() session: UserSession
-  ): Promise<FriendshipResponseDto[]> {
-    return this.friendshipService.findPendingReceived(session.user.id);
+    @Session() session: UserSession,
+    @Query() query: PaginationQueryDto
+  ): Promise<PaginatedResponseDto<FriendshipResponseDto>> {
+    return this.friendshipService.findPendingReceived(
+      session.user.id,
+      query.page,
+      query.limit
+    );
   }
 
   @Get('sent')
   @ApiOperation({ summary: 'Pedidos de amizade enviados' })
-  @ApiOkResponse({ type: [FriendshipResponseDto] })
+  @ApiOkResponse({ type: PaginatedResponseDto })
+  @ApiQuery({ name: 'page', required: false, example: 1 })
+  @ApiQuery({ name: 'limit', required: false, example: 20 })
   findPendingSent(
-    @Session() session: UserSession
-  ): Promise<FriendshipResponseDto[]> {
-    return this.friendshipService.findPendingSent(session.user.id);
+    @Session() session: UserSession,
+    @Query() query: PaginationQueryDto
+  ): Promise<PaginatedResponseDto<FriendshipResponseDto>> {
+    return this.friendshipService.findPendingSent(
+      session.user.id,
+      query.page,
+      query.limit
+    );
   }
 
   @Patch(':id/accept')

@@ -9,6 +9,7 @@ import { UserService } from '../user/user.service';
 import type { CreateFriendshipDto } from './dto/create-friendship.dto';
 import type { FriendshipResponseDto } from './dto/friendship-response.dto';
 import { FriendshipRepository } from './repositories/friendship.repository';
+import { PaginatedResponseDto } from '../../shared/dto/paginated-response.dto';
 
 @Injectable()
 export class FriendshipService {
@@ -45,16 +46,46 @@ export class FriendshipService {
     return this.friendshipRepository.create({ requesterId, addresseeId });
   }
 
-  findFriends(userId: string): Promise<FriendshipResponseDto[]> {
-    return this.friendshipRepository.findFriends(userId);
+  async findFriends(
+    userId: string,
+    page: number,
+    limit: number
+  ): Promise<PaginatedResponseDto<FriendshipResponseDto>> {
+    const skip = (page - 1) * limit;
+    const [data, total] = await Promise.all([
+      this.friendshipRepository.findFriends(userId, { skip, take: limit }),
+      this.friendshipRepository.countFriends(userId)
+    ]);
+    return new PaginatedResponseDto(data, total, page, limit);
   }
 
-  findPendingReceived(userId: string): Promise<FriendshipResponseDto[]> {
-    return this.friendshipRepository.findPendingReceived(userId);
+  async findPendingReceived(
+    userId: string,
+    page: number,
+    limit: number
+  ): Promise<PaginatedResponseDto<FriendshipResponseDto>> {
+    const skip = (page - 1) * limit;
+    const [data, total] = await Promise.all([
+      this.friendshipRepository.findPendingReceived(userId, {
+        skip,
+        take: limit
+      }),
+      this.friendshipRepository.countPendingReceived(userId)
+    ]);
+    return new PaginatedResponseDto(data, total, page, limit);
   }
 
-  findPendingSent(userId: string): Promise<FriendshipResponseDto[]> {
-    return this.friendshipRepository.findPendingSent(userId);
+  async findPendingSent(
+    userId: string,
+    page: number,
+    limit: number
+  ): Promise<PaginatedResponseDto<FriendshipResponseDto>> {
+    const skip = (page - 1) * limit;
+    const [data, total] = await Promise.all([
+      this.friendshipRepository.findPendingSent(userId, { skip, take: limit }),
+      this.friendshipRepository.countPendingSent(userId)
+    ]);
+    return new PaginatedResponseDto(data, total, page, limit);
   }
 
   async accept(id: string, userId: string): Promise<FriendshipResponseDto> {
