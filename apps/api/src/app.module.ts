@@ -12,6 +12,7 @@ import { RiotQueueModule } from './shared/riot-queue/riot-queue.module';
 import { auth } from './modules/auth/auth';
 import { ChampionshipModule } from './modules/championship/championship.module';
 import { FriendshipModule } from './modules/friendship/friendship.module';
+import { MatchModule } from './modules/match/match.module';
 import { RiotAccountModule } from './modules/riot-account/riot-account.module';
 import { UserModule } from './modules/user/user.module';
 
@@ -38,7 +39,8 @@ import { UserModule } from './modules/user/user.module';
     UserModule,
     RiotAccountModule,
     FriendshipModule,
-    ChampionshipModule
+    ChampionshipModule,
+    MatchModule
   ],
   providers: [
     {
