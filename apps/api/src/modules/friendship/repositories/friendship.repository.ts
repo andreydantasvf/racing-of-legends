@@ -5,15 +5,29 @@ export type FriendshipWithUsers = Friendship & {
   addressee: { id: string; name: string; image: string | null };
 };
 
+export type PaginationOptions = { skip?: number; take?: number };
+
 export abstract class FriendshipRepository {
   abstract findById(id: string): Promise<FriendshipWithUsers | null>;
   abstract findByUsers(
     requesterId: string,
     addresseeId: string
   ): Promise<Friendship | null>;
-  abstract findFriends(userId: string): Promise<FriendshipWithUsers[]>;
-  abstract findPendingReceived(userId: string): Promise<FriendshipWithUsers[]>;
-  abstract findPendingSent(userId: string): Promise<FriendshipWithUsers[]>;
+  abstract findFriends(
+    userId: string,
+    options?: PaginationOptions
+  ): Promise<FriendshipWithUsers[]>;
+  abstract countFriends(userId: string): Promise<number>;
+  abstract findPendingReceived(
+    userId: string,
+    options?: PaginationOptions
+  ): Promise<FriendshipWithUsers[]>;
+  abstract countPendingReceived(userId: string): Promise<number>;
+  abstract findPendingSent(
+    userId: string,
+    options?: PaginationOptions
+  ): Promise<FriendshipWithUsers[]>;
+  abstract countPendingSent(userId: string): Promise<number>;
   abstract create(data: {
     requesterId: string;
     addresseeId: string;

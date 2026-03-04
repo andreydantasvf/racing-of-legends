@@ -3,7 +3,8 @@ import type { Friendship } from '../../../generated/prisma/client.js';
 import { PrismaService } from '../../../database/prisma.service';
 import {
   FriendshipRepository,
-  type FriendshipWithUsers
+  type FriendshipWithUsers,
+  type PaginationOptions
 } from './friendship.repository';
 
 const userSelect = { id: true, name: true, image: true };
@@ -38,7 +39,10 @@ export class PrismaFriendshipRepository extends FriendshipRepository {
     });
   }
 
-  findFriends(userId: string): Promise<FriendshipWithUsers[]> {
+  findFriends(
+    userId: string,
+    options?: PaginationOptions
+  ): Promise<FriendshipWithUsers[]> {
     return this.prisma.friendship.findMany({
       where: {
         status: 'ACCEPTED',
@@ -48,29 +52,62 @@ export class PrismaFriendshipRepository extends FriendshipRepository {
         requester: { select: userSelect },
         addressee: { select: userSelect }
       },
-      orderBy: { updatedAt: 'desc' }
+      orderBy: { updatedAt: 'desc' },
+      skip: options?.skip,
+      take: options?.take
     });
   }
 
-  findPendingReceived(userId: string): Promise<FriendshipWithUsers[]> {
+  countFriends(userId: string): Promise<number> {
+    return this.prisma.friendship.count({
+      where: {
+        status: 'ACCEPTED',
+        OR: [{ requesterId: userId }, { addresseeId: userId }]
+      }
+    });
+  }
+
+  findPendingReceived(
+    userId: string,
+    options?: PaginationOptions
+  ): Promise<FriendshipWithUsers[]> {
     return this.prisma.friendship.findMany({
       where: { addresseeId: userId, status: 'PENDING' },
       include: {
         requester: { select: userSelect },
         addressee: { select: userSelect }
       },
-      orderBy: { createdAt: 'desc' }
+      orderBy: { createdAt: 'desc' },
+      skip: options?.skip,
+      take: options?.take
     });
   }
 
-  findPendingSent(userId: string): Promise<FriendshipWithUsers[]> {
+  countPendingReceived(userId: string): Promise<number> {
+    return this.prisma.friendship.count({
+      where: { addresseeId: userId, status: 'PENDING' }
+    });
+  }
+
+  findPendingSent(
+    userId: string,
+    options?: PaginationOptions
+  ): Promise<FriendshipWithUsers[]> {
     return this.prisma.friendship.findMany({
       where: { requesterId: userId, status: 'PENDING' },
       include: {
         requester: { select: userSelect },
         addressee: { select: userSelect }
       },
-      orderBy: { createdAt: 'desc' }
+      orderBy: { createdAt: 'desc' },
+      skip: options?.skip,
+      take: options?.take
+    });
+  }
+
+  countPendingSent(userId: string): Promise<number> {
+    return this.prisma.friendship.count({
+      where: { requesterId: userId, status: 'PENDING' }
     });
   }
 
