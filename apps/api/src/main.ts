@@ -45,6 +45,8 @@ async function bootstrap() {
     .addTag('users', 'Gerenciamento de usuários')
     .addTag('riot-accounts', 'Vinculação de contas Riot Games')
     .addTag('friendships', 'Pedidos de amizade e lista de amigos')
+    .addTag('championships', 'Campeonatos entre amigos')
+    .addTag('championship-members', 'Membros e convites do campeonato')
     .addCookieAuth(
       'better-auth.session_token',
       {

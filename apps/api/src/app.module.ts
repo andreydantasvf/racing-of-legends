@@ -10,6 +10,7 @@ import { RiotApiModule } from './shared/riot/riot-api.module';
 import { RiotCacheModule } from './shared/riot-cache/riot-cache.module';
 import { RiotQueueModule } from './shared/riot-queue/riot-queue.module';
 import { auth } from './modules/auth/auth';
+import { ChampionshipModule } from './modules/championship/championship.module';
 import { FriendshipModule } from './modules/friendship/friendship.module';
 import { RiotAccountModule } from './modules/riot-account/riot-account.module';
 import { UserModule } from './modules/user/user.module';
@@ -36,7 +37,8 @@ import { UserModule } from './modules/user/user.module';
     BetterAuthModule.forRoot({ auth }),
     UserModule,
     RiotAccountModule,
-    FriendshipModule
+    FriendshipModule,
+    ChampionshipModule
   ],
   providers: [
     {
