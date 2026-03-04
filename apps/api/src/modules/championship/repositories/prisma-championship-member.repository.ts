@@ -3,9 +3,10 @@ import { PrismaService } from '../../../database/prisma.service';
 import {
   ChampionshipMemberRepository,
   type ChampionshipMemberWithDetails,
-  type CreateMemberData
+  type CreateMemberData,
+  type PaginationOptions
 } from './championship-member.repository';
-import type { ChampionshipMember } from '../../../generated/prisma/client.js';
+import type { ChampionshipMember } from '../entities/championship-member.entity.js';
 
 const memberIncludes = {
   user: { select: { id: true, name: true, image: true } },
@@ -35,13 +36,20 @@ export class PrismaChampionshipMemberRepository extends ChampionshipMemberReposi
   }
 
   findByChampionshipId(
-    championshipId: string
+    championshipId: string,
+    options?: PaginationOptions
   ): Promise<ChampionshipMemberWithDetails[]> {
     return this.prisma.championshipMember.findMany({
       where: { championshipId },
       include: memberIncludes,
-      orderBy: { totalPoints: 'desc' }
+      orderBy: { totalPoints: 'desc' },
+      skip: options?.skip,
+      take: options?.take
     });
+  }
+
+  countByChampionshipId(championshipId: string): Promise<number> {
+    return this.prisma.championshipMember.count({ where: { championshipId } });
   }
 
   findByChampionshipAndUser(
@@ -88,6 +96,13 @@ export class PrismaChampionshipMemberRepository extends ChampionshipMemberReposi
     return this.prisma.championshipMember.update({
       where: { id },
       data: { totalPoints }
+    });
+  }
+
+  async updateLastPolledAt(id: string): Promise<void> {
+    await this.prisma.championshipMember.update({
+      where: { id },
+      data: { lastPolledAt: new Date() }
     });
   }
 

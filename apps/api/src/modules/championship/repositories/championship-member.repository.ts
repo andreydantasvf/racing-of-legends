@@ -20,11 +20,15 @@ export type CreateMemberData = {
   inviteStatus?: string;
 };
 
+export type PaginationOptions = { skip?: number; take?: number };
+
 export abstract class ChampionshipMemberRepository {
   abstract findById(id: string): Promise<ChampionshipMemberWithDetails | null>;
   abstract findByChampionshipId(
-    championshipId: string
+    championshipId: string,
+    options?: PaginationOptions
   ): Promise<ChampionshipMemberWithDetails[]>;
+  abstract countByChampionshipId(championshipId: string): Promise<number>;
   abstract findByChampionshipAndUser(
     championshipId: string,
     userId: string
@@ -43,6 +47,7 @@ export abstract class ChampionshipMemberRepository {
     id: string,
     totalPoints: number
   ): Promise<ChampionshipMember>;
+  abstract updateLastPolledAt(id: string): Promise<void>;
   abstract delete(id: string): Promise<void>;
   abstract countAccepted(championshipId: string): Promise<number>;
 }

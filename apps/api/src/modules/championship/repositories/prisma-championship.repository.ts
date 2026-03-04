@@ -4,7 +4,8 @@ import { PrismaService } from '../../../database/prisma.service';
 import {
   ChampionshipRepository,
   type CreateChampionshipData,
-  type UpdateChampionshipData
+  type UpdateChampionshipData,
+  type PaginationOptions
 } from './championship.repository';
 
 @Injectable()
@@ -21,16 +22,32 @@ export class PrismaChampionshipRepository extends ChampionshipRepository {
     return this.prisma.championship.findMany({ where: { status: 'ACTIVE' } });
   }
 
-  findByUserId(userId: string, status?: string): Promise<Championship[]> {
+  private userWhere(userId: string, status?: string) {
+    return {
+      OR: [
+        { ownerId: userId },
+        { members: { some: { userId, inviteStatus: 'ACCEPTED' } } }
+      ],
+      ...(status ? { status } : {})
+    };
+  }
+
+  findByUserId(
+    userId: string,
+    status?: string,
+    options?: PaginationOptions
+  ): Promise<Championship[]> {
     return this.prisma.championship.findMany({
-      where: {
-        OR: [
-          { ownerId: userId },
-          { members: { some: { userId, inviteStatus: 'ACCEPTED' } } }
-        ],
-        ...(status ? { status } : {})
-      },
-      orderBy: { createdAt: 'desc' }
+      where: this.userWhere(userId, status),
+      orderBy: { createdAt: 'desc' },
+      skip: options?.skip,
+      take: options?.take
+    });
+  }
+
+  countByUserId(userId: string, status?: string): Promise<number> {
+    return this.prisma.championship.count({
+      where: this.userWhere(userId, status)
     });
   }
 

@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../database/prisma.service';
 import {
   ChampionshipMatchScoreRepository,
+  type ChampionshipMatchScoreWithDetails,
   type CreateScoreData
 } from './championship-match-score.repository';
 import type { ChampionshipMatchScore } from '../entities/championship-match-score.entity.js';
@@ -27,6 +28,27 @@ export class PrismaChampionshipMatchScoreRepository extends ChampionshipMatchSco
           matchParticipantId: participantId
         }
       }
+    });
+  }
+
+  findByMemberId(
+    memberId: string,
+    options?: { skip?: number; take?: number }
+  ): Promise<ChampionshipMatchScoreWithDetails[]> {
+    return this.prisma.championshipMatchScore.findMany({
+      where: { championshipMemberId: memberId },
+      include: {
+        matchParticipant: { include: { match: true } }
+      },
+      orderBy: { createdAt: 'desc' },
+      skip: options?.skip,
+      take: options?.take
+    });
+  }
+
+  countByMemberId(memberId: string): Promise<number> {
+    return this.prisma.championshipMatchScore.count({
+      where: { championshipMemberId: memberId }
     });
   }
 

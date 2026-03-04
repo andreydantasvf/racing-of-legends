@@ -46,6 +46,13 @@ export class ChampionshipMemberResponseDto {
   @ApiProperty({ type: () => RiotAccountSummaryDto })
   declare riotAccount: RiotAccountSummaryDto;
 
+  @ApiProperty({
+    example: '2025-06-01T12:00:00.000Z',
+    nullable: true,
+    description: 'Última vez que o polling buscou partidas para este membro'
+  })
+  declare lastPolledAt: Date | null;
+
   @ApiProperty({ example: '2025-01-01T00:00:00.000Z' })
   declare createdAt: Date;
 
