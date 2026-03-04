@@ -9,16 +9,18 @@ datasource db {
 }
 
 model User {
-  id            String        @id
-  name          String
-  email         String        @unique
-  emailVerified Boolean
-  image         String?
-  createdAt     DateTime
-  updatedAt     DateTime
-  sessions      Session[]
-  accounts      Account[]
-  riotAccounts  RiotAccount[]
+  id                     String        @id
+  name                   String
+  email                  String        @unique
+  emailVerified          Boolean
+  image                  String?
+  createdAt              DateTime
+  updatedAt              DateTime
+  sessions               Session[]
+  accounts               Account[]
+  riotAccounts           RiotAccount[]
+  sentFriendRequests     Friendship[]  @relation("friendshipRequester")
+  receivedFriendRequests Friendship[]  @relation("friendshipAddressee")
 
   @@map("user")
 }
@@ -69,6 +71,21 @@ model Verification {
 
   @@index([identifier])
   @@map("verification")
+}
+
+model Friendship {
+  id          String   @id @default(uuid())
+  requesterId String
+  requester   User     @relation("friendshipRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  addresseeId String
+  addressee   User     @relation("friendshipAddressee", fields: [addresseeId], references: [id], onDelete: Cascade)
+  status      String   @default("PENDING") // PENDING, ACCEPTED, REJECTED
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([requesterId, addresseeId])
+  @@index([addresseeId])
+  @@map("friendship")
 }
 
 model RiotAccount {
