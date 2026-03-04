@@ -135,20 +135,69 @@ model Championship {
 }
 
 model ChampionshipMember {
-  id             String       @id @default(uuid())
+  id             String                   @id @default(uuid())
   championshipId String
-  championship   Championship @relation(fields: [championshipId], references: [id], onDelete: Cascade)
+  championship   Championship             @relation(fields: [championshipId], references: [id], onDelete: Cascade)
   userId         String
-  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user           User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
   riotAccountId  String
-  riotAccount    RiotAccount  @relation(fields: [riotAccountId], references: [id])
-  role           String       @default("MEMBER") // OWNER, MEMBER
-  inviteStatus   String       @default("PENDING") // PENDING, ACCEPTED, DECLINED
-  totalPoints    Float        @default(0)
-  createdAt      DateTime     @default(now())
-  updatedAt      DateTime     @updatedAt
+  riotAccount    RiotAccount              @relation(fields: [riotAccountId], references: [id])
+  role           String                   @default("MEMBER") // OWNER, MEMBER
+  inviteStatus   String                   @default("PENDING") // PENDING, ACCEPTED, DECLINED
+  totalPoints    Float                    @default(0)
+  createdAt      DateTime                 @default(now())
+  updatedAt      DateTime                 @updatedAt
+  scores         ChampionshipMatchScore[]
 
   @@unique([championshipId, userId])
   @@index([userId])
   @@map("championship_member")
+}
+
+model Match {
+  id            String             @id @default(uuid())
+  riotMatchId   String             @unique
+  gameStartTime DateTime
+  gameDuration  Int // seconds
+  gameMode      String
+  queueId       Int
+  platformId    String
+  createdAt     DateTime           @default(now())
+  participants  MatchParticipant[]
+
+  @@map("match")
+}
+
+model MatchParticipant {
+  id                   String                   @id @default(uuid())
+  matchId              String
+  match                Match                    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  puuid                String
+  championName         String
+  kills                Int
+  deaths               Int
+  assists              Int
+  totalMinionsKilled   Int
+  neutralMinionsKilled Int
+  win                  Boolean
+  createdAt            DateTime                 @default(now())
+  scores               ChampionshipMatchScore[]
+
+  @@unique([matchId, puuid])
+  @@index([puuid])
+  @@map("match_participant")
+}
+
+model ChampionshipMatchScore {
+  id                   String             @id @default(uuid())
+  championshipMemberId String
+  championshipMember   ChampionshipMember @relation(fields: [championshipMemberId], references: [id], onDelete: Cascade)
+  matchParticipantId   String
+  matchParticipant     MatchParticipant   @relation(fields: [matchParticipantId], references: [id])
+  points               Float
+  breakdown            Json // { kills: 24, deaths: -3, assists: 12, cs: 5.2, win: 5 }
+  createdAt            DateTime           @default(now())
+
+  @@unique([championshipMemberId, matchParticipantId])
+  @@map("championship_match_score")
 }
