@@ -10,6 +10,7 @@ import {
 } from './riot-region.enum';
 import type {
   RiotAccountResponse,
+  RiotMatchResponse,
   RiotSummonerResponse
 } from './riot-api.types';
 
@@ -64,6 +65,63 @@ export class RiotApiService {
 
     if (result.fromCache) {
       this.logger.debug(`Summoner cache hit: ${puuid}`);
+    }
+
+    return result.data;
+  }
+
+  async getMatchIdsByPuuid(
+    region: RiotRegion,
+    puuid: string,
+    options?: { startTime?: number; queue?: number; count?: number },
+    priority: RiotJobPriority = RiotJobPriority.CRITICAL
+  ): Promise<string[]> {
+    const params = new URLSearchParams();
+    if (options?.startTime) params.set('startTime', String(options.startTime));
+    if (options?.queue) params.set('queue', String(options.queue));
+    if (options?.count) params.set('count', String(options.count));
+
+    const query = params.toString() ? `?${params.toString()}` : '';
+    const url = `https://${region}.api.riotgames.com/lol/match/v5/matches/by-puuid/${encodeURIComponent(puuid)}/ids${query}`;
+    const cacheKey = RiotCacheService.matchIdsKey(region, puuid);
+
+    const result = await this.riotQueue.enqueue<string[]>(
+      {
+        url,
+        headers: { 'X-Riot-Token': this.apiKey as string },
+        cacheKey,
+        cacheTtl: RIOT_CACHE_TTL.MATCH_IDS
+      },
+      priority
+    );
+
+    if (result.fromCache) {
+      this.logger.debug(`Match IDs cache hit: ${puuid}`);
+    }
+
+    return result.data ?? [];
+  }
+
+  async getMatchById(
+    region: RiotRegion,
+    matchId: string,
+    priority: RiotJobPriority = RiotJobPriority.CRITICAL
+  ): Promise<RiotMatchResponse | null> {
+    const url = `https://${region}.api.riotgames.com/lol/match/v5/matches/${encodeURIComponent(matchId)}`;
+    const cacheKey = RiotCacheService.matchDetailKey(matchId);
+
+    const result = await this.riotQueue.enqueue<RiotMatchResponse>(
+      {
+        url,
+        headers: { 'X-Riot-Token': this.apiKey as string },
+        cacheKey,
+        cacheTtl: RIOT_CACHE_TTL.MATCH_DETAIL
+      },
+      priority
+    );
+
+    if (result.fromCache) {
+      this.logger.debug(`Match detail cache hit: ${matchId}`);
     }
 
     return result.data;
