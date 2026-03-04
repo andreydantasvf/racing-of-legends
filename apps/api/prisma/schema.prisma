@@ -145,6 +145,7 @@ model ChampionshipMember {
   role           String                   @default("MEMBER") // OWNER, MEMBER
   inviteStatus   String                   @default("PENDING") // PENDING, ACCEPTED, DECLINED
   totalPoints    Float                    @default(0)
+  lastPolledAt   DateTime?
   createdAt      DateTime                 @default(now())
   updatedAt      DateTime                 @updatedAt
   scores         ChampionshipMatchScore[]
