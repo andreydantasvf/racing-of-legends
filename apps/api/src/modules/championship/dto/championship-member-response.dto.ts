@@ -1,0 +1,54 @@
+import { ApiProperty } from '@nestjs/swagger';
+import { UserSummaryDto } from '../../user/dto/user-summary.dto';
+
+class RiotAccountSummaryDto {
+  @ApiProperty({ example: 'a1b2c3d4-uuid' })
+  declare id: string;
+
+  @ApiProperty({ example: 'Faker' })
+  declare gameName: string;
+
+  @ApiProperty({ example: 'KR1' })
+  declare tagLine: string;
+
+  @ApiProperty({ example: 'BR1' })
+  declare region: string;
+
+  @ApiProperty({ example: 4567, nullable: true })
+  declare profileIconId: number | null;
+
+  @ApiProperty({ example: 'abc123-puuid', nullable: true })
+  declare puuid: string | null;
+}
+
+export class ChampionshipMemberResponseDto {
+  @ApiProperty({ example: 'a1b2c3d4-member-uuid' })
+  declare id: string;
+
+  @ApiProperty({ example: 'cm9abc123def456' })
+  declare userId: string;
+
+  @ApiProperty({ example: 'MEMBER', enum: ['OWNER', 'MEMBER'] })
+  declare role: string;
+
+  @ApiProperty({
+    example: 'ACCEPTED',
+    enum: ['PENDING', 'ACCEPTED', 'DECLINED']
+  })
+  declare inviteStatus: string;
+
+  @ApiProperty({ example: 42.5 })
+  declare totalPoints: number;
+
+  @ApiProperty({ type: () => UserSummaryDto })
+  declare user: UserSummaryDto;
+
+  @ApiProperty({ type: () => RiotAccountSummaryDto })
+  declare riotAccount: RiotAccountSummaryDto;
+
+  @ApiProperty({ example: '2025-01-01T00:00:00.000Z' })
+  declare createdAt: Date;
+
+  @ApiProperty({ example: '2025-01-01T00:00:00.000Z' })
+  declare updatedAt: Date;
+}
