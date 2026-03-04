@@ -1,4 +1,4 @@
-import type { RiotAccount } from '../../../generated/prisma/client.js';
+import type { RiotAccount } from '../entities/riot-account.entity.js';
 
 export interface CreateRiotAccountData {
   userId: string;

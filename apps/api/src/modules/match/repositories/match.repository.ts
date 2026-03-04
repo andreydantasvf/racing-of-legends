@@ -1,7 +1,4 @@
-import type {
-  Match,
-  MatchParticipant
-} from '../../../generated/prisma/client.js';
+import type { Match, MatchParticipant } from '../entities/match.entity.js';
 
 export type MatchWithParticipants = Match & {
   participants: MatchParticipant[];

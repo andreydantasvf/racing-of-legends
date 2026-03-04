@@ -1,4 +1,4 @@
-import type { User } from '../../../generated/prisma/client.js';
+import type { User } from '../entities/user.entity.js';
 import type { UpdateUserDto } from '../dto/update-user.dto';
 
 export abstract class UserRepository {

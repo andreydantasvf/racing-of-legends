@@ -1,4 +1,4 @@
-import type { Friendship } from '../../../generated/prisma/client.js';
+import type { Friendship } from '../entities/friendship.entity.js';
 
 export type FriendshipWithUsers = Friendship & {
   requester: { id: string; name: string; image: string | null };

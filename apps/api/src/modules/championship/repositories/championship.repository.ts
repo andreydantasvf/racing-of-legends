@@ -1,4 +1,4 @@
-import type { Championship } from '../../../generated/prisma/client.js';
+import type { Championship } from '../entities/championship.entity.js';
 
 export type CreateChampionshipData = {
   name: string;

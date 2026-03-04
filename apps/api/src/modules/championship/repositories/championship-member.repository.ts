@@ -1,4 +1,4 @@
-import type { ChampionshipMember } from '../../../generated/prisma/client.js';
+import type { ChampionshipMember } from '../entities/championship-member.entity.js';
 
 export type ChampionshipMemberWithDetails = ChampionshipMember & {
   user: { id: string; name: string; image: string | null };
