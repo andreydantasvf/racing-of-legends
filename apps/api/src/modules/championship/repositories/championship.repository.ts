@@ -23,6 +23,7 @@ export abstract class ChampionshipRepository {
     userId: string,
     status?: string
   ): Promise<Championship[]>;
+  abstract findAllActive(): Promise<Championship[]>;
   abstract create(data: CreateChampionshipData): Promise<Championship>;
   abstract update(
     id: string,
