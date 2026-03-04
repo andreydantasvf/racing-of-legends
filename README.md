@@ -128,8 +128,10 @@ src/
       <feature>.module.ts
       <feature>.controller.ts
       <feature>.service.ts
+      entities/
+        <feature>.entity.ts            ← re-exporta tipo do ORM (ex: Prisma)
       repositories/
-        <feature>.repository.ts        ← abstract class
+        <feature>.repository.ts        ← abstract class (importa de entities/)
         prisma-<feature>.repository.ts ← implementação Prisma
       dto/
         <feature>-response.dto.ts
@@ -150,9 +152,19 @@ Responsabilidade única: **acesso direto ao banco**. Sem regras de negócio, sem
 - `PrismaFeatureRepository` implementa usando `PrismaService`
 - Registrado no module como `{ provide: FeatureRepository, useClass: PrismaFeatureRepository }`
 - `DatabaseModule` é `@Global()` — nunca importar `PrismaService` diretamente nos módulos
+- **A abstração nunca importa tipos diretamente do ORM** — usa `entities/<feature>.entity.ts` como indireção
+
+### Entities
+
+Cada feature expõe seus tipos de domínio via `entities/<feature>.entity.ts`, que re-exporta o tipo do ORM atual. A classe abstrata do repositório importa de `entities/`, não de `generated/prisma/`. Assim, ao trocar de ORM, basta atualizar o `export` no arquivo de entidade — sem tocar no contrato ou nos serviços.
 
 ```typescript
-// feature.repository.ts
+// entities/feature.entity.ts
+export type { Feature } from '../../../generated/prisma/client.js';
+
+// feature.repository.ts  ← importa da entidade, não do ORM
+import type { Feature } from '../entities/feature.entity.js';
+
 export abstract class FeatureRepository {
   abstract findById(id: string): Promise<Feature | null>;
   abstract create(data: CreateFeatureData): Promise<Feature>;
@@ -160,7 +172,7 @@ export abstract class FeatureRepository {
   abstract delete(id: string): Promise<void>;
 }
 
-// prisma-feature.repository.ts
+// prisma-feature.repository.ts  ← implementação acoplada ao ORM (esperado)
 @Injectable()
 export class PrismaFeatureRepository implements FeatureRepository {
   constructor(private readonly prisma: PrismaService) {}
