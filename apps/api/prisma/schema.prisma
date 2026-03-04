@@ -9,9 +9,9 @@ datasource db {
 }
 
 model User {
-  id                     String        @id
+  id                     String               @id
   name                   String
-  email                  String        @unique
+  email                  String               @unique
   emailVerified          Boolean
   image                  String?
   createdAt              DateTime
@@ -19,8 +19,10 @@ model User {
   sessions               Session[]
   accounts               Account[]
   riotAccounts           RiotAccount[]
-  sentFriendRequests     Friendship[]  @relation("friendshipRequester")
-  receivedFriendRequests Friendship[]  @relation("friendshipAddressee")
+  sentFriendRequests     Friendship[]         @relation("friendshipRequester")
+  receivedFriendRequests Friendship[]         @relation("friendshipAddressee")
+  championships          Championship[]
+  championshipMembers    ChampionshipMember[]
 
   @@map("user")
 }
@@ -89,22 +91,64 @@ model Friendship {
 }
 
 model RiotAccount {
-  id                 String   @id @default(uuid())
-  userId             String
-  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  gameName           String
-  tagLine            String
-  puuid              String?  @unique
-  summonerId         String?
-  region             String
-  profileIconId      Int?
-  summonerLevel      Int?
-  verified           Boolean  @default(false)
-  verificationIconId Int?
-  createdAt          DateTime @default(now())
-  updatedAt          DateTime @updatedAt
+  id                  String               @id @default(uuid())
+  userId              String
+  user                User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  gameName            String
+  tagLine             String
+  puuid               String?              @unique
+  summonerId          String?
+  region              String
+  profileIconId       Int?
+  summonerLevel       Int?
+  verified            Boolean              @default(false)
+  verificationIconId  Int?
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  championshipMembers ChampionshipMember[]
 
   @@unique([userId, gameName, tagLine])
   @@index([userId])
   @@map("riot_account")
+}
+
+model Championship {
+  id             String               @id @default(uuid())
+  name           String
+  ownerId        String
+  owner          User                 @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  startDate      DateTime
+  endDate        DateTime
+  status         String               @default("DRAFT") // DRAFT, ACTIVE, FINISHED
+  gameMode       String               @default("RANKED_SOLO_5x5")
+  killPoints     Float                @default(3)
+  deathPoints    Float                @default(-1)
+  assistPoints   Float                @default(1)
+  winPoints      Float                @default(5)
+  csPerMinPoints Float                @default(0.5)
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+  members        ChampionshipMember[]
+
+  @@index([ownerId])
+  @@map("championship")
+}
+
+model ChampionshipMember {
+  id             String       @id @default(uuid())
+  championshipId String
+  championship   Championship @relation(fields: [championshipId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  riotAccountId  String
+  riotAccount    RiotAccount  @relation(fields: [riotAccountId], references: [id])
+  role           String       @default("MEMBER") // OWNER, MEMBER
+  inviteStatus   String       @default("PENDING") // PENDING, ACCEPTED, DECLINED
+  totalPoints    Float        @default(0)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@unique([championshipId, userId])
+  @@index([userId])
+  @@map("championship_member")
 }
