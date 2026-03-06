@@ -9,6 +9,8 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-display);
+  --font-heading: var(--font-heading);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -45,75 +47,146 @@
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);
+  /* Hextech brand tokens */
+  --color-hextech-blue: var(--hextech-blue);
+  --color-hextech-blue-light: var(--hextech-blue-light);
+  --color-hextech-blue-dark: var(--hextech-blue-dark);
+  --color-hextech-gold: var(--hextech-gold);
+  --color-hextech-gold-light: var(--hextech-gold-light);
+  --color-hextech-gold-dark: var(--hextech-gold-dark);
+  --color-arena-bg: var(--arena-bg);
+  --color-arena-surface: var(--arena-surface);
+  --color-arena-surface-hover: var(--arena-surface-hover);
+  --color-arena-border: var(--arena-border);
+  /* Tier colors */
+  --color-tier-iron: var(--tier-iron);
+  --color-tier-bronze: var(--tier-bronze);
+  --color-tier-silver: var(--tier-silver);
+  --color-tier-gold: var(--tier-gold);
+  --color-tier-platinum: var(--tier-platinum);
+  --color-tier-emerald: var(--tier-emerald);
+  --color-tier-diamond: var(--tier-diamond);
+  --color-tier-master: var(--tier-master);
+  --color-tier-grandmaster: var(--tier-grandmaster);
+  --color-tier-challenger: var(--tier-challenger);
+  /* Match result colors */
+  --color-win: var(--win);
+  --color-loss: var(--loss);
+  --color-kills: var(--kills);
+  --color-deaths: var(--deaths);
+  --color-assists: var(--assists);
+  --color-cs: var(--cs);
 }
 
 :root {
   --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+
+  /* Hextech brand */
+  --hextech-blue: oklch(0.65 0.2 250);
+  --hextech-blue-light: oklch(0.78 0.15 250);
+  --hextech-blue-dark: oklch(0.35 0.15 250);
+  --hextech-gold: oklch(0.78 0.16 85);
+  --hextech-gold-light: oklch(0.88 0.12 85);
+  --hextech-gold-dark: oklch(0.55 0.14 85);
+
+  /* Arena surfaces */
+  --arena-bg: oklch(0.13 0.02 260);
+  --arena-surface: oklch(0.18 0.02 260);
+  --arena-surface-hover: oklch(0.22 0.03 260);
+  --arena-border: oklch(0.30 0.03 260);
+
+  /* Ranked tier colors */
+  --tier-iron: oklch(0.45 0.02 260);
+  --tier-bronze: oklch(0.55 0.1 55);
+  --tier-silver: oklch(0.7 0.02 250);
+  --tier-gold: oklch(0.78 0.16 85);
+  --tier-platinum: oklch(0.7 0.12 180);
+  --tier-emerald: oklch(0.65 0.18 155);
+  --tier-diamond: oklch(0.72 0.15 270);
+  --tier-master: oklch(0.6 0.2 300);
+  --tier-grandmaster: oklch(0.55 0.22 25);
+  --tier-challenger: oklch(0.85 0.18 85);
+
+  /* Match result */
+  --win: oklch(0.7 0.18 155);
+  --loss: oklch(0.6 0.2 25);
+  --kills: oklch(0.7 0.15 30);
+  --deaths: oklch(0.5 0.15 25);
+  --assists: oklch(0.7 0.1 200);
+  --cs: oklch(0.75 0.15 85);
+
+  /* Semantic tokens — dark by default */
+  --background: var(--arena-bg);
+  --foreground: oklch(0.93 0 0);
+  --card: var(--arena-surface);
+  --card-foreground: oklch(0.93 0 0);
+  --popover: var(--arena-surface);
+  --popover-foreground: oklch(0.93 0 0);
+  --primary: var(--hextech-blue);
+  --primary-foreground: oklch(0.98 0 0);
+  --secondary: var(--arena-surface-hover);
+  --secondary-foreground: oklch(0.93 0 0);
+  --muted: var(--arena-surface);
+  --muted-foreground: oklch(0.6 0.02 250);
+  --accent: var(--hextech-gold);
+  --accent-foreground: oklch(0.13 0.02 260);
+  --destructive: oklch(0.6 0.22 25);
+  --destructive-foreground: oklch(0.98 0 0);
+  --border: var(--arena-border);
+  --input: var(--arena-border);
+  --ring: var(--hextech-blue);
+
+  /* Charts */
+  --chart-1: var(--hextech-blue);
+  --chart-2: var(--hextech-gold);
+  --chart-3: var(--tier-emerald);
+  --chart-4: var(--tier-master);
+  --chart-5: var(--tier-grandmaster);
+
+  /* Sidebar */
+  --sidebar: var(--arena-surface);
+  --sidebar-foreground: oklch(0.93 0 0);
+  --sidebar-primary: var(--hextech-blue);
+  --sidebar-primary-foreground: oklch(0.98 0 0);
+  --sidebar-accent: var(--arena-surface-hover);
+  --sidebar-accent-foreground: oklch(0.93 0 0);
+  --sidebar-border: var(--arena-border);
+  --sidebar-ring: var(--hextech-blue);
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: var(--arena-bg);
+  --foreground: oklch(0.93 0 0);
+  --card: var(--arena-surface);
+  --card-foreground: oklch(0.93 0 0);
+  --popover: var(--arena-surface);
+  --popover-foreground: oklch(0.93 0 0);
+  --primary: var(--hextech-blue);
+  --primary-foreground: oklch(0.98 0 0);
+  --secondary: var(--arena-surface-hover);
+  --secondary-foreground: oklch(0.93 0 0);
+  --muted: var(--arena-surface);
+  --muted-foreground: oklch(0.6 0.02 250);
+  --accent: var(--hextech-gold);
+  --accent-foreground: oklch(0.13 0.02 260);
+  --destructive: oklch(0.6 0.22 25);
+  --destructive-foreground: oklch(0.98 0 0);
+  --border: var(--arena-border);
+  --input: var(--arena-border);
+  --ring: var(--hextech-blue);
+  --chart-1: var(--hextech-blue);
+  --chart-2: var(--hextech-gold);
+  --chart-3: var(--tier-emerald);
+  --chart-4: var(--tier-master);
+  --chart-5: var(--tier-grandmaster);
+  --sidebar: var(--arena-surface);
+  --sidebar-foreground: oklch(0.93 0 0);
+  --sidebar-primary: var(--hextech-blue);
+  --sidebar-primary-foreground: oklch(0.98 0 0);
+  --sidebar-accent: var(--arena-surface-hover);
+  --sidebar-accent-foreground: oklch(0.93 0 0);
+  --sidebar-border: var(--arena-border);
+  --sidebar-ring: var(--hextech-blue);
 }
 
 @layer base {
