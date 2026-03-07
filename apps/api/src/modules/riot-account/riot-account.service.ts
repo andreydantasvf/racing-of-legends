@@ -5,6 +5,7 @@ import {
   NotFoundException
 } from '@nestjs/common';
 import { RiotApiService } from '../../shared/riot/riot-api.service';
+import { RiotCacheService } from '../../shared/riot-cache/riot-cache.service';
 import {
   PLATFORM_TO_REGION,
   type RiotPlatform
@@ -20,7 +21,8 @@ const VERIFICATION_ICON_IDS = Array.from({ length: 29 }, (_, i) => i);
 export class RiotAccountService {
   constructor(
     private readonly riotAccountRepository: RiotAccountRepository,
-    private readonly riotApi: RiotApiService
+    private readonly riotApi: RiotApiService,
+    private readonly riotCache: RiotCacheService
   ) {}
 
   async create(
@@ -87,6 +89,11 @@ export class RiotAccountService {
     if (!account.puuid || !account.verificationIconId) {
       throw new BadRequestException('Account is missing verification data');
     }
+
+    // Invalidate summoner cache so we always read the current icon from Riot
+    await this.riotCache.invalidate(
+      RiotCacheService.summonerKey(account.region, account.puuid)
+    );
 
     const summoner = await this.riotApi.getSummonerByPuuid(
       account.region as RiotPlatform,
