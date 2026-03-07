@@ -21,5 +21,8 @@ export const riotAccountService = {
 
   refresh: () => api.post<RiotAccount>('/riot-accounts/me/refresh', {}),
 
-  unlink: () => api.delete<void>('/riot-accounts/me')
+  unlink: () => api.delete<void>('/riot-accounts/me'),
+
+  updateMe: (data: { gameName: string; tagLine: string }) =>
+    api.patch<RiotAccount>('/riot-accounts/me', data)
 };
