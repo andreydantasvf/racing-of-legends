@@ -31,3 +31,28 @@ export function useVerifyRiotAccount() {
     onSuccess: () => qc.invalidateQueries({ queryKey: riotAccountKeys.all })
   });
 }
+
+export function useRefreshRiotAccount() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => riotAccountService.refresh(),
+    onSuccess: () => qc.invalidateQueries({ queryKey: riotAccountKeys.all })
+  });
+}
+
+export function useUnlinkRiotAccount() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => riotAccountService.unlink(),
+    onSuccess: () => qc.invalidateQueries({ queryKey: riotAccountKeys.all })
+  });
+}
+
+export function useUpdateRiotAccount() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (data: { gameName: string; tagLine: string }) =>
+      riotAccountService.updateMe(data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: riotAccountKeys.all })
+  });
+}
