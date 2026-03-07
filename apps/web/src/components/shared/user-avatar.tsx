@@ -2,7 +2,7 @@ import { cn } from '@/lib/utils';
 
 interface UserAvatarProps {
   user: { name: string; image: string | null };
-  riotAccount?: { profileIconId: number } | null;
+  riotAccount?: { profileIconId: number | null } | null;
   size?: 'sm' | 'md' | 'lg';
 }
 
@@ -30,19 +30,19 @@ export function UserAvatar({
     .slice(0, 2)
     .toUpperCase();
 
-  if (riotAccount?.profileIconId) {
-    return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
-        src={`https://ddragon.leagueoflegends.com/cdn/15.1.1/img/profileicon/${riotAccount.profileIconId}.png`}
-        alt={user.name}
-        className={cn(
-          'rounded-full object-cover shrink-0',
-          imgSizeClasses[size]
-        )}
-      />
-    );
-  }
+  // if (riotAccount?.profileIconId) {
+  //   return (
+  //     // eslint-disable-next-line @next/next/no-img-element
+  //     <img
+  //       src={`https://ddragon.leagueoflegends.com/cdn/15.1.1/img/profileicon/${riotAccount.profileIconId}.png`}
+  //       alt={user.name}
+  //       className={cn(
+  //         'rounded-full object-cover shrink-0',
+  //         imgSizeClasses[size]
+  //       )}
+  //     />
+  //   );
+  // }
 
   if (user.image) {
     return (
