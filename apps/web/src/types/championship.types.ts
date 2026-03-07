@@ -3,13 +3,6 @@ export type GameMode = 'RANKED_SOLO_5x5' | 'RANKED_FLEX_5x5';
 export type MemberRole = 'OWNER' | 'MEMBER';
 export type InviteStatus = 'PENDING' | 'ACCEPTED' | 'DECLINED';
 
-export interface ChampionshipMemberPreview {
-  rank: number;
-  userId: string;
-  name: string;
-  points: number;
-}
-
 export interface Championship {
   id: string;
   name: string;
@@ -19,7 +12,6 @@ export interface Championship {
   endDate: string | null;
   ownerId: string;
   memberCount: number;
-  topMembers: ChampionshipMemberPreview[];
   killPoints: number;
   deathPoints: number;
   assistPoints: number;
@@ -52,6 +44,15 @@ export interface UpdateChampionshipData {
   csPerMinPoints?: number;
 }
 
+export interface RiotAccountSummary {
+  id: string;
+  gameName: string;
+  tagLine: string;
+  region: string;
+  profileIconId: number | null;
+  puuid: string | null;
+}
+
 export interface ChampionshipMember {
   id: string;
   userId: string;
@@ -59,17 +60,15 @@ export interface ChampionshipMember {
   role: MemberRole;
   inviteStatus: InviteStatus;
   totalPoints: number;
+  lastPolledAt: string | null;
+  createdAt: string;
+  updatedAt: string;
   user: {
     id: string;
     name: string;
     image: string | null;
-    riotAccount: {
-      gameName: string;
-      tagLine: string;
-      profileIconId: number;
-      summonerLevel: number;
-    } | null;
   };
+  riotAccount: RiotAccountSummary | null;
 }
 
 export interface ScoreBreakdown {
