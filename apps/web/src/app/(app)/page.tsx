@@ -1,5 +1,5 @@
-import { UserDashboard } from './_components/user-dashboard';
+import { redirect } from 'next/navigation';
 
 export default function HomePage() {
-  return <UserDashboard />;
+  redirect('/championships');
 }
