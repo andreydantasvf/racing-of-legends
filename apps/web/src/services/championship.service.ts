@@ -1,7 +1,10 @@
 import { api } from '@/lib/api';
 import type {
   Championship,
-  CreateChampionshipData
+  CreateChampionshipData,
+  UpdateChampionshipData,
+  ChampionshipMember,
+  ScoreEntry
 } from '@/types/championship.types';
 import type { PaginatedResponse } from '@/types/api.types';
 
@@ -26,14 +29,46 @@ export const championshipService = {
   create: (data: CreateChampionshipData) =>
     api.post<Championship>('/championships', data),
 
-  update: (id: string, data: Partial<CreateChampionshipData>) =>
+  update: (id: string, data: UpdateChampionshipData) =>
     api.patch<Championship>(`/championships/${id}`, data),
 
   activate: (id: string) =>
-    api.post<Championship>(`/championships/${id}/activate`, {}),
+    api.patch<Championship>(`/championships/${id}/activate`, {}),
 
   finish: (id: string) =>
-    api.post<Championship>(`/championships/${id}/finish`, {}),
+    api.patch<Championship>(`/championships/${id}/finish`, {}),
 
-  delete: (id: string) => api.delete<void>(`/championships/${id}`)
+  delete: (id: string) => api.delete<void>(`/championships/${id}`),
+
+  listMembers: (id: string, params?: { page?: number; limit?: number }) =>
+    api.get<PaginatedResponse<ChampionshipMember>>(
+      `/championships/${id}/members` + toQueryString(params)
+    ),
+
+  inviteMember: (id: string, userId: string) =>
+    api.post<ChampionshipMember>(`/championships/${id}/members`, { userId }),
+
+  acceptInvite: (championshipId: string, memberId: string) =>
+    api.patch<ChampionshipMember>(
+      `/championships/${championshipId}/members/${memberId}/accept`,
+      {}
+    ),
+
+  declineInvite: (championshipId: string, memberId: string) =>
+    api.patch<ChampionshipMember>(
+      `/championships/${championshipId}/members/${memberId}/decline`,
+      {}
+    ),
+
+  removeMember: (id: string, memberId: string) =>
+    api.delete<void>(`/championships/${id}/members/${memberId}`),
+
+  getMemberScores: (
+    id: string,
+    memberId: string,
+    params?: { page?: number; limit?: number }
+  ) =>
+    api.get<PaginatedResponse<ScoreEntry>>(
+      `/championships/${id}/members/${memberId}/scores` + toQueryString(params)
+    )
 };
