@@ -33,10 +33,10 @@ export const championshipService = {
     api.patch<Championship>(`/championships/${id}`, data),
 
   activate: (id: string) =>
-    api.patch<Championship>(`/championships/${id}/activate`, {}),
+    api.post<Championship>(`/championships/${id}/activate`, {}),
 
   finish: (id: string) =>
-    api.patch<Championship>(`/championships/${id}/finish`, {}),
+    api.post<Championship>(`/championships/${id}/finish`, {}),
 
   delete: (id: string) => api.delete<void>(`/championships/${id}`),
 
