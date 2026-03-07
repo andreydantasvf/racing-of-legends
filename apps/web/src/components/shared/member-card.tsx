@@ -70,7 +70,7 @@ export function MemberCard({
     null
   );
   const { text: rankText, border } = getRankStyle(rank);
-  const { user } = member;
+  const { user, riotAccount } = member;
 
   function handleConfirm() {
     if (confirmAction === 'remove') onRemove(member.id);
@@ -89,13 +89,13 @@ export function MemberCard({
           {rank}
         </span>
 
-        <UserAvatar user={user} riotAccount={user.riotAccount} size="md" />
+        <UserAvatar user={user} riotAccount={riotAccount} size="md" />
 
         <div className="flex-1 min-w-0">
           <p className="font-medium text-sm truncate">{user.name}</p>
-          {user.riotAccount ? (
+          {riotAccount ? (
             <p className="text-xs text-muted-foreground font-mono truncate">
-              {user.riotAccount.gameName}#{user.riotAccount.tagLine}
+              {riotAccount.gameName}#{riotAccount.tagLine}
             </p>
           ) : null}
           {member.inviteStatus === 'PENDING' && (
