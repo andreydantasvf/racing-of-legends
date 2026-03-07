@@ -35,10 +35,8 @@ const statusConfig: Record<
 };
 
 const gameModeLabel: Record<string, string> = {
-  RANKED_SOLO_DUO: 'Ranked Solo/Duo',
-  RANKED_FLEX: 'Ranked Flex',
-  NORMAL: 'Normal',
-  ARAM: 'ARAM'
+  RANKED_SOLO_5x5: 'Ranked Solo/Duo',
+  RANKED_FLEX_5x5: 'Ranked Flex'
 };
 
 const rankEmoji: Record<number, string> = { 1: '🏆', 2: '🥈', 3: '🥉' };
