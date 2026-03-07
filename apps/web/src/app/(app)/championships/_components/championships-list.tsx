@@ -39,8 +39,6 @@ const gameModeLabel: Record<string, string> = {
   RANKED_FLEX_5x5: 'Ranked Flex'
 };
 
-const rankEmoji: Record<number, string> = { 1: '🏆', 2: '🥈', 3: '🥉' };
-
 function StatusBadge({ status }: { status: ChampionshipStatus }) {
   const cfg = statusConfig[status];
   return (
@@ -97,34 +95,6 @@ function ChampionshipCard({ championship }: { championship: Championship }) {
           </p>
         </div>
 
-        {/* Top 3 preview */}
-        {championship.topMembers && championship.topMembers.length > 0 && (
-          <div
-            className="rounded-xl p-3 flex flex-col gap-2"
-            style={{ background: 'oklch(0.13 0.02 260)' }}
-          >
-            {championship.topMembers.slice(0, 3).map(member => (
-              <div
-                key={member.userId}
-                className="flex items-center gap-2 text-xs"
-              >
-                <span className="w-5 text-center shrink-0">
-                  {rankEmoji[member.rank] ?? `#${member.rank}`}
-                </span>
-                <span className="flex-1 truncate text-muted-foreground">
-                  {member.name}
-                </span>
-                <span
-                  className="font-mono font-semibold shrink-0"
-                  style={{ color: 'var(--hextech-gold)' }}
-                >
-                  {member.points.toFixed(1)}
-                </span>
-              </div>
-            ))}
-          </div>
-        )}
-
         {/* Date range */}
         <p className="text-xs text-muted-foreground mt-auto">
           {formatDateRange(championship.startDate, championship.endDate)}
@@ -148,15 +118,7 @@ function SkeletonCard() {
         <div className="h-4 w-3/4 rounded bg-muted" />
         <div className="h-3 w-1/3 rounded bg-muted" />
       </div>
-      <div
-        className="rounded-xl p-3 flex flex-col gap-2"
-        style={{ background: 'oklch(0.13 0.02 260)' }}
-      >
-        {[1, 2, 3].map(i => (
-          <div key={i} className="h-3 rounded bg-muted" />
-        ))}
-      </div>
-      <div className="h-3 w-1/2 rounded bg-muted" />
+      <div className="h-3 w-1/2 rounded bg-muted mt-auto" />
     </div>
   );
 }
