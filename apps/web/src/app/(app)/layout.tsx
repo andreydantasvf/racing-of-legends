@@ -1,6 +1,8 @@
 import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/session';
 import { Providers } from '@/providers';
+import { Sidebar } from '@/components/layout/sidebar';
+import { Header } from '@/components/layout/header';
 
 export default async function AppLayout({
   children
@@ -13,5 +15,21 @@ export default async function AppLayout({
     redirect('/login');
   }
 
-  return <Providers>{children}</Providers>;
+  const user = {
+    name: session.user.name,
+    email: session.user.email,
+    image: session.user.image
+  };
+
+  return (
+    <Providers>
+      <div className="flex h-screen overflow-hidden">
+        <Sidebar />
+        <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
+          <Header user={user} />
+          <main className="flex-1 overflow-y-auto">{children}</main>
+        </div>
+      </div>
+    </Providers>
+  );
 }
