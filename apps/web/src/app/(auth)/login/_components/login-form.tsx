@@ -63,7 +63,10 @@ export function LoginForm() {
 
   async function signIn(provider: 'google' | 'discord') {
     setLoadingProvider(provider);
-    await authClient.signIn.social({ provider, callbackURL: '/' });
+    await authClient.signIn.social({
+      provider,
+      callbackURL: `${window.location.origin}/`
+    });
   }
 
   return (
