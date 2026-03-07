@@ -10,17 +10,17 @@ O projeto já possui monorepo Turborepo configurado com Next.js 16, NestJS 11, P
 
 ## Stack
 
-| Componente | Tecnologia |
-|-----------|-----------|
-| Frontend | Next.js 16 + Tailwind CSS 4 |
-| Backend | NestJS 11 |
-| Auth | Better Auth (Google + Discord OAuth) |
-| Database | PostgreSQL 16 + Prisma 7 |
-| Cache | Redis 7 |
-| Queue | BullMQ |
-| Riot API | Client HTTP manual (axios) |
-| Monorepo | Turborepo + pnpm |
-| Deploy | Docker Compose |
+| Componente | Tecnologia                           |
+| ---------- | ------------------------------------ |
+| Frontend   | Next.js 16 + Tailwind CSS 4          |
+| Backend    | NestJS 11                            |
+| Auth       | Better Auth (Google + Discord OAuth) |
+| Database   | PostgreSQL 16 + Prisma 7             |
+| Cache      | Redis 7                              |
+| Queue      | BullMQ                               |
+| Riot API   | Client HTTP manual (axios)           |
+| Monorepo   | Turborepo + pnpm                     |
+| Deploy     | Docker Compose                       |
 
 ---
 
@@ -77,6 +77,7 @@ Controller → Service → RiotApiService → RiotQueueService
 ### Módulos NestJS
 
 **`shared/` — Infraestrutura transversal (`@Global()`)**
+
 - `DatabaseModule` — PrismaService
 - `HttpModule` — wrapper axios
 - `RedisModule` — conexão ioredis compartilhada
@@ -84,11 +85,12 @@ Controller → Service → RiotApiService → RiotQueueService
 - `RiotQueueModule` — BullMQ + processor + rate limiter
 
 **`modules/` — Features de domínio**
+
 - `AuthModule` — Better Auth (Google + Discord OAuth)
 - `UserModule` — perfil do usuário
 - `RiotAccountModule` — vinculação + verificação de conta Riot
-- `ChampionshipModule` — campeonatos *(futuro)*
-- `MatchModule` — processamento de partidas *(futuro)*
+- `ChampionshipModule` — campeonatos _(futuro)_
+- `MatchModule` — processamento de partidas _(futuro)_
 
 ---
 
@@ -333,6 +335,7 @@ Módulo global que encapsula o `@nestjs/axios`. Qualquer módulo que precise faz
 ### Riot API — Rate Limiting, Fila e Cache
 
 #### Limites da Development Key
+
 - **20 req/s** (usado com margem: **15 req/s**)
 - **100 req/2min** (usado com margem: **75 req/2min**)
 
@@ -350,32 +353,32 @@ Toda chamada passa pelo `RiotQueueService.enqueue()`:
 
 #### Prioridades da fila
 
-| Prioridade | Valor | Uso |
-|------------|-------|-----|
-| `CRITICAL` | 1 | Ações do usuário (create, verify, update, refresh) |
-| `NORMAL` | 5 | Polling de partidas *(futuro)* |
-| `LOW` | 10 | Manutenção/batch *(futuro)* |
+| Prioridade | Valor | Uso                                                |
+| ---------- | ----- | -------------------------------------------------- |
+| `CRITICAL` | 1     | Ações do usuário (create, verify, update, refresh) |
+| `NORMAL`   | 5     | Polling de partidas _(futuro)_                     |
+| `LOW`      | 10    | Manutenção/batch _(futuro)_                        |
 
 #### TTLs de cache
 
-| Dado | Key Redis | TTL |
-|------|-----------|-----|
-| Account (gameName/tagLine) | `riot:cache:account:{region}:{name}:{tag}` | 1h |
-| Summoner (PUUID) | `riot:cache:summoner:{platform}:{puuid}` | 1h |
-| Match IDs | `riot:cache:match-ids:{region}:{puuid}` | 5min *(futuro)* |
-| Match detail | `riot:cache:match:{matchId}` | 24h *(futuro, imutável)* |
+| Dado                       | Key Redis                                  | TTL                      |
+| -------------------------- | ------------------------------------------ | ------------------------ |
+| Account (gameName/tagLine) | `riot:cache:account:{region}:{name}:{tag}` | 1h                       |
+| Summoner (PUUID)           | `riot:cache:summoner:{platform}:{puuid}`   | 1h                       |
+| Match IDs                  | `riot:cache:match-ids:{region}:{puuid}`    | 5min _(futuro)_          |
+| Match detail               | `riot:cache:match:{matchId}`               | 24h _(futuro, imutável)_ |
 
 #### Rate limiting nas rotas (Throttler)
 
 O `@nestjs/throttler` protege contra abuso nas rotas que disparam chamadas à Riot API:
 
-| Rota | short (1s) | medium (1min) |
-|------|-----------|--------------|
-| `POST /riot-accounts` | 2 req | 5 req |
-| `POST /riot-accounts/me/verify` | 2 req | 10 req |
-| `PATCH /riot-accounts/me` | 2 req | 5 req |
-| `POST /riot-accounts/me/refresh` | 1 req | 5 req |
-| `GET /riot-accounts/me` | 5 req (global) | 30 req (global) |
+| Rota                             | short (1s)     | medium (1min)   |
+| -------------------------------- | -------------- | --------------- |
+| `POST /riot-accounts`            | 2 req          | 5 req           |
+| `POST /riot-accounts/me/verify`  | 2 req          | 10 req          |
+| `PATCH /riot-accounts/me`        | 2 req          | 5 req           |
+| `POST /riot-accounts/me/refresh` | 1 req          | 5 req           |
+| `GET /riot-accounts/me`          | 5 req (global) | 30 req (global) |
 
 ```typescript
 // Exemplo de uso no controller
@@ -465,6 +468,7 @@ Resposta 200:
 ```
 
 **Fluxo completo no frontend:**
+
 ```
 1. Usuário preenche gameName + tagLine + region → POST /riot-accounts
 2. Frontend recebe verificationIconId (ex: 29)
@@ -509,7 +513,7 @@ POST /api/riot-accounts/me/refresh
 
 ---
 
-### Fluxo 5 — Polling de Partidas *(futuro)*
+### Fluxo 5 — Polling de Partidas _(futuro)_
 
 ```
 CRON (5 min) → Lista PUUIDs de campeonatos ACTIVE
@@ -530,36 +534,44 @@ CRON (5 min) → Lista PUUIDs de campeonatos ACTIVE
 ## Schema do Banco (Prisma)
 
 ### Tabelas Better Auth (auto-gerenciadas)
+
 - `user`, `session`, `account`, `verification`
 
 ### Tabelas da Aplicação
 
 **RiotAccount** — vincula conta Riot ao usuário
+
 - `id`, `userId`, `gameName`, `tagLine`, `puuid` (unique), `summonerId`, `region` (RiotPlatform)
 - `profileIconId`, `summonerLevel`
 - `verified` (boolean, default false) — conta confirmada via ícone de perfil
 - `verificationIconId` (int, nullable) — ícone temporário para verificação
 - Unique: `[userId, gameName, tagLine]`
 
-**Friendship** — sistema de amizades *(futuro)*
+**Friendship** — sistema de amizades _(futuro)_
+
 - `id`, `requesterId`, `addresseeId`, `status` (PENDING/ACCEPTED/REJECTED)
 - Unique constraint: `[requesterId, addresseeId]`
 
-**Championship** — campeonato criado pelo usuário *(futuro)*
+**Championship** — campeonato criado pelo usuário _(futuro)_
+
 - `id`, `name`, `ownerId`, `startDate`, `endDate`, `status` (DRAFT/ACTIVE/FINISHED), `gameMode`
 - Pesos configuráveis: `killPoints` (3), `deathPoints` (-1), `assistPoints` (1), `winPoints` (5), `csPerMinPoints` (0.5)
 
-**ChampionshipMember** — participantes do campeonato *(futuro)*
+**ChampionshipMember** — participantes do campeonato _(futuro)_
+
 - `id`, `championshipId`, `userId`, `riotAccountId`, `role` (OWNER/MEMBER), `inviteStatus` (PENDING/ACCEPTED), `totalPoints`
 - Unique: `[championshipId, userId]`
 
-**Match** — partida do LoL (cacheada do Riot API) *(futuro)*
+**Match** — partida do LoL (cacheada do Riot API) _(futuro)_
+
 - `id`, `riotMatchId` (unique), `gameStartTime`, `gameDuration`, `gameMode`
 
-**MatchParticipant** — stats de um jogador numa partida *(futuro)*
+**MatchParticipant** — stats de um jogador numa partida _(futuro)_
+
 - `id`, `matchId`, `puuid`, `championName`, `kills`, `deaths`, `assists`, `cs`, `win`, `gameDuration`
 
-**ChampionshipMatchScore** — pontuação calculada *(futuro)*
+**ChampionshipMatchScore** — pontuação calculada _(futuro)_
+
 - `id`, `championshipMemberId`, `matchId`, `points`, `breakdown` (JSON)
 - Unique: `[championshipMemberId, matchId]`
 
@@ -567,12 +579,12 @@ CRON (5 min) → Lista PUUIDs de campeonatos ACTIVE
 
 ## Riot API Endpoints Utilizados
 
-| Endpoint | Roteamento | Uso |
-|----------|-----------|-----|
-| `GET /riot/account/v1/accounts/by-riot-id/{name}/{tag}` | Regional (americas/europe/asia/sea) | Vincular conta, validar gameName#tag |
-| `GET /lol/summoner/v4/summoners/by-puuid/{puuid}` | Platform (br1/kr/euw1...) | Dados do invocador, verificação por ícone |
-| `GET /lol/match/v5/matches/by-puuid/{puuid}/ids` | Regional | Match IDs para polling *(futuro)* |
-| `GET /lol/match/v5/matches/{matchId}` | Regional | Detalhes da partida *(futuro)* |
+| Endpoint                                                | Roteamento                          | Uso                                       |
+| ------------------------------------------------------- | ----------------------------------- | ----------------------------------------- |
+| `GET /riot/account/v1/accounts/by-riot-id/{name}/{tag}` | Regional (americas/europe/asia/sea) | Vincular conta, validar gameName#tag      |
+| `GET /lol/summoner/v4/summoners/by-puuid/{puuid}`       | Platform (br1/kr/euw1...)           | Dados do invocador, verificação por ícone |
+| `GET /lol/match/v5/matches/by-puuid/{puuid}/ids`        | Regional                            | Match IDs para polling _(futuro)_         |
+| `GET /lol/match/v5/matches/{matchId}`                   | Regional                            | Detalhes da partida _(futuro)_            |
 
 ---
 
@@ -621,6 +633,7 @@ docker compose up postgres redis
 ```
 
 Serviços:
+
 - `postgres` — PostgreSQL 16 em `:5432`, healthcheck via `pg_isready`
 - `redis` — Redis 7 em `:6379`, healthcheck via `redis-cli ping`, dados persistidos em volume
 - `api` — NestJS em `:3000`, aguarda postgres + redis estarem healthy

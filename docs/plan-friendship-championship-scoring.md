@@ -8,12 +8,12 @@ O projeto já tem: Auth (Google/Discord), User CRUD, Riot Account (vinculação 
 
 ## Fases de implementação
 
-| Fase | Módulo | Depende de |
-|------|--------|------------|
-| 1 | FriendshipModule | UserModule |
-| 2 | ChampionshipModule (CRUD + Members) | FriendshipModule, RiotAccountModule |
-| 3 | MatchModule (schema + Riot API match methods) | RiotApiService |
-| 4 | Match Polling + Scoring | MatchModule, ChampionshipModule, @nestjs/schedule |
+| Fase | Módulo                                        | Depende de                                        |
+| ---- | --------------------------------------------- | ------------------------------------------------- |
+| 1    | FriendshipModule                              | UserModule                                        |
+| 2    | ChampionshipModule (CRUD + Members)           | FriendshipModule, RiotAccountModule               |
+| 3    | MatchModule (schema + Riot API match methods) | RiotApiService                                    |
+| 4    | Match Polling + Scoring                       | MatchModule, ChampionshipModule, @nestjs/schedule |
 
 ---
 
@@ -149,6 +149,7 @@ model ChampionshipMatchScore {
 ```
 
 **Relações no User (adicionar):**
+
 ```prisma
 // No model User, adicionar:
 sentFriendRequests     Friendship[] @relation("friendshipRequester")
@@ -158,6 +159,7 @@ championshipMembers    ChampionshipMember[]
 ```
 
 **Relações no RiotAccount (adicionar):**
+
 ```prisma
 // No model RiotAccount, adicionar:
 championshipMembers ChampionshipMember[]
@@ -184,35 +186,44 @@ modules/friendship/
 
 ### Endpoints
 
-| Método | Rota | Descrição | Throttle |
-|--------|------|-----------|----------|
-| POST | /friendships | Enviar pedido de amizade | default |
-| GET | /friendships | Listar amigos (ACCEPTED) | default |
-| GET | /friendships/pending | Pedidos recebidos pendentes | default |
-| GET | /friendships/sent | Pedidos enviados | default |
-| PATCH | /friendships/:id/accept | Aceitar pedido | default |
-| PATCH | /friendships/:id/reject | Rejeitar pedido | default |
-| DELETE | /friendships/:id | Desfazer amizade / cancelar pedido | default |
+| Método | Rota                    | Descrição                          | Throttle |
+| ------ | ----------------------- | ---------------------------------- | -------- |
+| POST   | /friendships            | Enviar pedido de amizade           | default  |
+| GET    | /friendships            | Listar amigos (ACCEPTED)           | default  |
+| GET    | /friendships/pending    | Pedidos recebidos pendentes        | default  |
+| GET    | /friendships/sent       | Pedidos enviados                   | default  |
+| PATCH  | /friendships/:id/accept | Aceitar pedido                     | default  |
+| PATCH  | /friendships/:id/reject | Rejeitar pedido                    | default  |
+| DELETE | /friendships/:id        | Desfazer amizade / cancelar pedido | default  |
 
 ### DTOs
 
 **CreateFriendshipDto:**
+
 ```typescript
-{ addresseeId: string }  // @IsNotEmpty @IsString @IsUUID
+{
+  addresseeId: string;
+} // @IsNotEmpty @IsString @IsUUID
 ```
 
 **FriendshipResponseDto:**
+
 ```typescript
 {
-  id: string
-  requester: { id, name, image }  // UserSummaryDto
-  addressee: { id, name, image }
-  status: string
-  createdAt: Date
+  id: string;
+  requester: {
+    (id, name, image);
+  } // UserSummaryDto
+  addressee: {
+    (id, name, image);
+  }
+  status: string;
+  createdAt: Date;
 }
 ```
 
 **UserSummaryDto** (reutilizável, em `modules/user/dto/`):
+
 ```typescript
 { id: string, name: string, image: string | null }
 ```
@@ -222,11 +233,17 @@ modules/friendship/
 ```typescript
 abstract class FriendshipRepository {
   abstract findById(id: string): Promise<Friendship | null>;
-  abstract findByUsers(requesterId: string, addresseeId: string): Promise<Friendship | null>;
+  abstract findByUsers(
+    requesterId: string,
+    addresseeId: string
+  ): Promise<Friendship | null>;
   abstract findFriends(userId: string): Promise<Friendship[]>;
   abstract findPendingReceived(userId: string): Promise<Friendship[]>;
   abstract findPendingSent(userId: string): Promise<Friendship[]>;
-  abstract create(data: { requesterId: string; addresseeId: string }): Promise<Friendship>;
+  abstract create(data: {
+    requesterId: string;
+    addresseeId: string;
+  }): Promise<Friendship>;
   abstract updateStatus(id: string, status: string): Promise<Friendship>;
   abstract delete(id: string): Promise<void>;
   abstract areFriends(userIdA: string, userIdB: string): Promise<boolean>;
@@ -275,29 +292,30 @@ modules/championship/
 
 ### Endpoints — Championship CRUD
 
-| Método | Rota | Descrição | Regra |
-|--------|------|-----------|-------|
-| POST | /championships | Criar campeonato | Owner auto-adicionado como membro OWNER/ACCEPTED |
-| GET | /championships | Listar meus campeonatos | Filtro por status opcional |
-| GET | /championships/:id | Detalhes + leaderboard | Qualquer membro pode ver |
-| PATCH | /championships/:id | Editar (nome, datas, pesos) | Só owner, só DRAFT |
-| DELETE | /championships/:id | Excluir | Só owner, só DRAFT |
-| POST | /championships/:id/activate | DRAFT → ACTIVE | Só owner, mín. 2 membros ACCEPTED |
-| POST | /championships/:id/finish | ACTIVE → FINISHED | Só owner |
+| Método | Rota                        | Descrição                   | Regra                                            |
+| ------ | --------------------------- | --------------------------- | ------------------------------------------------ |
+| POST   | /championships              | Criar campeonato            | Owner auto-adicionado como membro OWNER/ACCEPTED |
+| GET    | /championships              | Listar meus campeonatos     | Filtro por status opcional                       |
+| GET    | /championships/:id          | Detalhes + leaderboard      | Qualquer membro pode ver                         |
+| PATCH  | /championships/:id          | Editar (nome, datas, pesos) | Só owner, só DRAFT                               |
+| DELETE | /championships/:id          | Excluir                     | Só owner, só DRAFT                               |
+| POST   | /championships/:id/activate | DRAFT → ACTIVE              | Só owner, mín. 2 membros ACCEPTED                |
+| POST   | /championships/:id/finish   | ACTIVE → FINISHED           | Só owner                                         |
 
 ### Endpoints — Members
 
-| Método | Rota | Descrição | Regra |
-|--------|------|-----------|-------|
-| POST | /championships/:id/members | Convidar membro | Só owner, só amigo ACCEPTED, convidado deve ter riot account verificada |
-| GET | /championships/:id/members | Listar membros + pontuação | Qualquer membro |
-| PATCH | /championships/:id/members/:memberId/accept | Aceitar convite | Só o convidado |
-| PATCH | /championships/:id/members/:memberId/decline | Recusar convite | Só o convidado |
-| DELETE | /championships/:id/members/:memberId | Remover/sair | Owner remove; membro sai. Não pode sair de ACTIVE |
+| Método | Rota                                         | Descrição                  | Regra                                                                   |
+| ------ | -------------------------------------------- | -------------------------- | ----------------------------------------------------------------------- |
+| POST   | /championships/:id/members                   | Convidar membro            | Só owner, só amigo ACCEPTED, convidado deve ter riot account verificada |
+| GET    | /championships/:id/members                   | Listar membros + pontuação | Qualquer membro                                                         |
+| PATCH  | /championships/:id/members/:memberId/accept  | Aceitar convite            | Só o convidado                                                          |
+| PATCH  | /championships/:id/members/:memberId/decline | Recusar convite            | Só o convidado                                                          |
+| DELETE | /championships/:id/members/:memberId         | Remover/sair               | Owner remove; membro sai. Não pode sair de ACTIVE                       |
 
 ### DTOs
 
 **CreateChampionshipDto:**
+
 ```typescript
 {
   name: string           // @IsNotEmpty @MaxLength(100)
@@ -313,11 +331,13 @@ modules/championship/
 ```
 
 **UpdateChampionshipDto:**
+
 ```typescript
 // Mesmo que Create mas tudo @IsOptional (PartialType ou manual)
 ```
 
 **ChampionshipResponseDto:**
+
 ```typescript
 {
   id, name, ownerId, startDate, endDate, status, gameMode,
@@ -328,11 +348,15 @@ modules/championship/
 ```
 
 **InviteMemberDto:**
+
 ```typescript
-{ userId: string }  // @IsNotEmpty @IsUUID
+{
+  userId: string;
+} // @IsNotEmpty @IsUUID
 ```
 
 **ChampionshipMemberResponseDto:**
+
 ```typescript
 {
   id, userId, role, inviteStatus, totalPoints,
@@ -342,6 +366,7 @@ modules/championship/
 ```
 
 **LeaderboardEntryDto:**
+
 ```typescript
 {
   rank: number,
@@ -353,26 +378,47 @@ modules/championship/
 ### Repositories
 
 **ChampionshipRepository:**
+
 ```typescript
 abstract class ChampionshipRepository {
   abstract findById(id: string): Promise<Championship | null>;
-  abstract findByUserId(userId: string, status?: string): Promise<Championship[]>;
+  abstract findByUserId(
+    userId: string,
+    status?: string
+  ): Promise<Championship[]>;
   abstract create(data: CreateChampionshipData): Promise<Championship>;
-  abstract update(id: string, data: UpdateChampionshipData): Promise<Championship>;
+  abstract update(
+    id: string,
+    data: UpdateChampionshipData
+  ): Promise<Championship>;
   abstract delete(id: string): Promise<void>;
 }
 ```
 
 **ChampionshipMemberRepository:**
+
 ```typescript
 abstract class ChampionshipMemberRepository {
   abstract findById(id: string): Promise<ChampionshipMember | null>;
-  abstract findByChampionshipId(championshipId: string): Promise<ChampionshipMember[]>;
-  abstract findByChampionshipAndUser(championshipId: string, userId: string): Promise<ChampionshipMember | null>;
-  abstract findAcceptedByChampionshipId(championshipId: string): Promise<ChampionshipMember[]>;
+  abstract findByChampionshipId(
+    championshipId: string
+  ): Promise<ChampionshipMember[]>;
+  abstract findByChampionshipAndUser(
+    championshipId: string,
+    userId: string
+  ): Promise<ChampionshipMember | null>;
+  abstract findAcceptedByChampionshipId(
+    championshipId: string
+  ): Promise<ChampionshipMember[]>;
   abstract create(data: CreateMemberData): Promise<ChampionshipMember>;
-  abstract updateStatus(id: string, status: string): Promise<ChampionshipMember>;
-  abstract updatePoints(id: string, totalPoints: number): Promise<ChampionshipMember>;
+  abstract updateStatus(
+    id: string,
+    status: string
+  ): Promise<ChampionshipMember>;
+  abstract updatePoints(
+    id: string,
+    totalPoints: number
+  ): Promise<ChampionshipMember>;
   abstract delete(id: string): Promise<void>;
   abstract countAccepted(championshipId: string): Promise<number>;
 }
@@ -381,6 +427,7 @@ abstract class ChampionshipMemberRepository {
 ### Regras de negócio
 
 **Championship CRUD:**
+
 - `create`: Valida que owner tem riot account verificada. Cria o championship + auto-adiciona owner como membro com `role: OWNER, inviteStatus: ACCEPTED`.
 - `update`: Só owner. Só DRAFT. Valida `endDate > startDate`.
 - `delete`: Só owner. Só DRAFT.
@@ -388,6 +435,7 @@ abstract class ChampionshipMemberRepository {
 - `finish`: Só owner. Só ACTIVE. Muda status para FINISHED.
 
 **Members:**
+
 - `invite`: Só owner pode convidar. Verifica `areFriends(ownerId, userId)` → `ForbiddenException('Must be friends')`. Verifica convidado tem riot account verificada → `BadRequestException('User must have a verified Riot account')`. Só em DRAFT ou ACTIVE.
 - `accept`: Só o próprio convidado. Só PENDING.
 - `decline`: Só o próprio convidado. Só PENDING.
@@ -396,6 +444,7 @@ abstract class ChampionshipMemberRepository {
 ### Guards/Helpers
 
 Em vez de guards dedicados, usar métodos no service:
+
 - `assertOwner(championshipId, userId)` — lança `ForbiddenException`
 - `assertMember(championshipId, userId)` — lança `ForbiddenException`
 - `assertStatus(championship, expectedStatus)` — lança `ConflictException`
@@ -405,6 +454,7 @@ Em vez de guards dedicados, usar métodos no service:
 Tags: `championships` / `Campeonatos entre amigos`, `championship-members` / `Membros do campeonato`
 
 Alternativa mais limpa: um único controller com rotas aninhadas:
+
 - `ChampionshipController` para CRUD + status transitions
 - `ChampionshipMemberController` para member management (mesmo módulo)
 
@@ -441,10 +491,10 @@ Cache keys já existem: `RiotCacheService.matchIdsKey()` (TTL 5min) e `RiotCache
 export interface RiotMatchResponse {
   metadata: {
     matchId: string;
-    participants: string[];  // PUUIDs
+    participants: string[]; // PUUIDs
   };
   info: {
-    gameDuration: number;      // seconds
+    gameDuration: number; // seconds
     gameStartTimestamp: number; // epoch ms
     queueId: number;
     platformId: string;
@@ -517,16 +567,17 @@ async pollActiveChampionships()
 ```
 
 **Fluxo:**
+
 1. Query todos os championships com `status = ACTIVE`
 2. Para cada championship, query membros ACCEPTED com riot account
 3. Para cada membro:
    a. `matchService.getRecentMatchIds(region, puuid, startTime, queueFilter)`
-      — prioridade `NORMAL` na fila (não CRITICAL)
+   — prioridade `NORMAL` na fila (não CRITICAL)
    b. Filtra match IDs já processados (check no DB: ChampionshipMatchScore)
    c. Para cada match novo:
-      - `matchService.findOrFetchMatch(region, matchId)` — prioridade `NORMAL`
-      - Encontra o MatchParticipant do membro (by puuid)
-      - `scoreService.calculateAndSave(championshipMember, matchParticipant, championship)`
+   - `matchService.findOrFetchMatch(region, matchId)` — prioridade `NORMAL`
+   - Encontra o MatchParticipant do membro (by puuid)
+   - `scoreService.calculateAndSave(championshipMember, matchParticipant, championship)`
 
 ### ChampionshipScoreService
 
@@ -538,6 +589,7 @@ calculateScore(participant: MatchParticipant, championship: Championship): {
 ```
 
 **Fórmula:**
+
 ```
 kills * killPoints
 + deaths * deathPoints
@@ -547,17 +599,19 @@ kills * killPoints
 ```
 
 **Breakdown JSON:**
+
 ```json
 {
-  "kills": 24,     // 8 kills * 3 pts
-  "deaths": -3,    // 3 deaths * -1 pt
-  "assists": 12,   // 12 assists * 1 pt
-  "win": 5,        // win * 5 pts
-  "cs": 4.5        // 7.2 cs/min * 0.5 pts
+  "kills": 24, // 8 kills * 3 pts
+  "deaths": -3, // 3 deaths * -1 pt
+  "assists": 12, // 12 assists * 1 pt
+  "win": 5, // win * 5 pts
+  "cs": 4.5 // 7.2 cs/min * 0.5 pts
 }
 ```
 
 **Método completo:**
+
 ```typescript
 async calculateAndSave(
   member: ChampionshipMember,
@@ -602,11 +656,11 @@ pnpm --filter api add @nestjs/schedule
 ```typescript
 imports: [
   // ... existing
-  ScheduleModule.forRoot(),  // @nestjs/schedule
+  ScheduleModule.forRoot(), // @nestjs/schedule
   FriendshipModule,
   ChampionshipModule,
-  MatchModule,
-]
+  MatchModule
+];
 ```
 
 ## Tags Swagger em `main.ts`
@@ -622,6 +676,7 @@ imports: [
 ## Ordem de implementação detalhada
 
 ### Fase 1 — FriendshipModule
+
 1. Atualizar schema Prisma (Friendship + relations no User) → `prisma generate`
 2. Criar `UserSummaryDto` em `modules/user/dto/`
 3. Criar `friendship.repository.ts` + `prisma-friendship.repository.ts`
@@ -633,6 +688,7 @@ imports: [
 9. Build
 
 ### Fase 2 — ChampionshipModule
+
 1. Atualizar schema Prisma (Championship, ChampionshipMember + relations) → `prisma generate`
 2. Criar repositories (championship + championship-member)
 3. Criar DTOs (create, update, response, invite, member-response, leaderboard)
@@ -645,6 +701,7 @@ imports: [
 10. Build
 
 ### Fase 3 — MatchModule
+
 1. Atualizar schema Prisma (Match, MatchParticipant, ChampionshipMatchScore) → `prisma generate`
 2. Adicionar tipos `RiotMatchResponse` e `RiotMatchParticipant` em `riot-api.types.ts`
 3. Adicionar métodos `getMatchIdsByPuuid` e `getMatchById` em `riot-api.service.ts`
@@ -656,6 +713,7 @@ imports: [
 9. Build
 
 ### Fase 4 — Polling + Scoring
+
 1. Instalar `@nestjs/schedule`
 2. Criar `championship-match-score.repository.ts` + prisma implementation
 3. Criar `championship-score.service.ts` (fórmula de pontos)
@@ -672,7 +730,7 @@ imports: [
 // modules/championship/championship.constants.ts
 export const GAME_MODE_QUEUE_MAP: Record<string, number> = {
   RANKED_SOLO_5x5: 420,
-  RANKED_FLEX_5x5: 440,
+  RANKED_FLEX_5x5: 440
 };
 ```
 
@@ -683,6 +741,7 @@ O `gameMode` do championship mapeia para o `queueId` da Riot API. O polling filt
 ## Verificação
 
 ### Fase 1
+
 1. POST /friendships com addresseeId válido → 201
 2. POST /friendships para si mesmo → 400
 3. POST /friendships duplicado → 409
@@ -692,6 +751,7 @@ O `gameMode` do championship mapeia para o `queueId` da Riot API. O polling filt
 7. DELETE /friendships/:id → desfaz amizade
 
 ### Fase 2
+
 1. POST /championships → 201, owner auto-adicionado como membro
 2. POST /championships/:id/members com userId de amigo → 201 convite
 3. POST /championships/:id/members com não-amigo → 403
@@ -702,11 +762,13 @@ O `gameMode` do championship mapeia para o `queueId` da Riot API. O polling filt
 8. DELETE /championships/:id em ACTIVE → 409
 
 ### Fase 3
+
 1. RiotApiService.getMatchIdsByPuuid retorna array de IDs
 2. RiotApiService.getMatchById retorna dados completos da partida
 3. MatchService.findOrFetchMatch salva no banco e retorna
 
 ### Fase 4
+
 1. CRON roda a cada 5min, encontra championships ACTIVE
 2. Novas partidas são detectadas e processadas
 3. ChampionshipMatchScore criado com breakdown correto

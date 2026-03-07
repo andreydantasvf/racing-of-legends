@@ -6,18 +6,18 @@ Arquitetura definitiva do frontend. Este documento serve como **contrato arquite
 
 ## Stack
 
-| Tecnologia | Versão | Papel |
-|---|---|---|
-| Next.js | 16 | Framework (App Router, RSC, SSR) |
-| React | 19 | UI runtime |
-| TypeScript | 5 | Type safety |
-| Tailwind CSS | 4 | Estilização (CSS-first config, OKLCH) |
-| shadcn/ui | latest | Biblioteca de componentes (new-york) |
-| TanStack Query | 5 | Server state (cache, sync, mutations) |
-| Zustand | 5 | UI state (sidebar, modals) |
-| React Hook Form | 7 | Formulários |
-| Zod | 4 | Validação de schemas |
-| Better Auth | 1.5 | Auth client (OAuth Google + Discord) |
+| Tecnologia      | Versão | Papel                                 |
+| --------------- | ------ | ------------------------------------- |
+| Next.js         | 16     | Framework (App Router, RSC, SSR)      |
+| React           | 19     | UI runtime                            |
+| TypeScript      | 5      | Type safety                           |
+| Tailwind CSS    | 4      | Estilização (CSS-first config, OKLCH) |
+| shadcn/ui       | latest | Biblioteca de componentes (new-york)  |
+| TanStack Query  | 5      | Server state (cache, sync, mutations) |
+| Zustand         | 5      | UI state (sidebar, modals)            |
+| React Hook Form | 7      | Formulários                           |
+| Zod             | 4      | Validação de schemas                  |
+| Better Auth     | 1.5    | Auth client (OAuth Google + Discord)  |
 
 ---
 
@@ -63,6 +63,7 @@ queries/        → hooks TanStack Query que consomem services
 ### 5. Zustand apenas para UI state
 
 Zustand **não gerencia server state** (isso é responsabilidade do TanStack Query). Apenas:
+
 - Sidebar aberta/fechada
 - Modals e Sheets globais (confirmation dialogs, invite sheet)
 - Estado de seleção de UI que não faz sentido na URL
@@ -76,12 +77,10 @@ export const championshipKeys = {
   all: ['championships'] as const,
   list: (filters: ChampionshipFilters) =>
     [...championshipKeys.all, 'list', filters] as const,
-  detail: (id: string) =>
-    [...championshipKeys.all, 'detail', id] as const,
-  members: (id: string) =>
-    [...championshipKeys.detail(id), 'members'] as const,
+  detail: (id: string) => [...championshipKeys.all, 'detail', id] as const,
+  members: (id: string) => [...championshipKeys.detail(id), 'members'] as const,
   scores: (id: string, memberId: string) =>
-    [...championshipKeys.members(id), memberId, 'scores'] as const,
+    [...championshipKeys.members(id), memberId, 'scores'] as const
 };
 ```
 
@@ -214,16 +213,19 @@ apps/web/src/
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000/api';
 
 class ApiError extends Error {
-  constructor(public status: number, message: string) {
+  constructor(
+    public status: number,
+    message: string
+  ) {
     super(message);
   }
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE_URL}${path}`, {
-    credentials: 'include',     // envia cookie de sessão automaticamente
+    credentials: 'include', // envia cookie de sessão automaticamente
     headers: { 'Content-Type': 'application/json', ...init?.headers },
-    ...init,
+    ...init
   });
   if (!res.ok) {
     const error = await res.json().catch(() => ({}));
@@ -233,10 +235,12 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
-  get:    <T>(path: string)                  => request<T>(path),
-  post:   <T>(path: string, body: unknown)   => request<T>(path, { method: 'POST',   body: JSON.stringify(body) }),
-  patch:  <T>(path: string, body: unknown)   => request<T>(path, { method: 'PATCH',  body: JSON.stringify(body) }),
-  delete: <T>(path: string)                  => request<T>(path, { method: 'DELETE' }),
+  get: <T>(path: string) => request<T>(path),
+  post: <T>(path: string, body: unknown) =>
+    request<T>(path, { method: 'POST', body: JSON.stringify(body) }),
+  patch: <T>(path: string, body: unknown) =>
+    request<T>(path, { method: 'PATCH', body: JSON.stringify(body) }),
+  delete: <T>(path: string) => request<T>(path, { method: 'DELETE' })
 };
 
 export { ApiError };
@@ -246,7 +250,11 @@ export { ApiError };
 
 ```typescript
 import { api } from '@/lib/api';
-import type { Championship, PaginatedResponse, CreateChampionshipData } from '@/types';
+import type {
+  Championship,
+  PaginatedResponse,
+  CreateChampionshipData
+} from '@/types';
 
 function toQueryString(params?: Record<string, unknown>): string {
   if (!params) return '';
@@ -260,10 +268,11 @@ function toQueryString(params?: Record<string, unknown>): string {
 
 export const championshipService = {
   list: (params?: { status?: string; page?: number; limit?: number }) =>
-    api.get<PaginatedResponse<Championship>>('/championships' + toQueryString(params)),
+    api.get<PaginatedResponse<Championship>>(
+      '/championships' + toQueryString(params)
+    ),
 
-  getById: (id: string) =>
-    api.get<Championship>(`/championships/${id}`),
+  getById: (id: string) => api.get<Championship>(`/championships/${id}`),
 
   create: (data: CreateChampionshipData) =>
     api.post<Championship>('/championships', data),
@@ -277,8 +286,7 @@ export const championshipService = {
   finish: (id: string) =>
     api.post<Championship>(`/championships/${id}/finish`, {}),
 
-  delete: (id: string) =>
-    api.delete<void>(`/championships/${id}`),
+  delete: (id: string) => api.delete<void>(`/championships/${id}`)
 };
 ```
 
@@ -291,30 +299,36 @@ import type { CreateChampionshipData } from '@/types';
 
 export const championshipKeys = {
   all: ['championships'] as const,
-  list: (filters: object) => [...championshipKeys.all, 'list', filters] as const,
-  detail: (id: string)    => [...championshipKeys.all, 'detail', id] as const,
-  members: (id: string)   => [...championshipKeys.detail(id), 'members'] as const,
+  list: (filters: object) =>
+    [...championshipKeys.all, 'list', filters] as const,
+  detail: (id: string) => [...championshipKeys.all, 'detail', id] as const,
+  members: (id: string) => [...championshipKeys.detail(id), 'members'] as const
 };
 
-export function useChampionships(params?: { status?: string; page?: number; limit?: number }) {
+export function useChampionships(params?: {
+  status?: string;
+  page?: number;
+  limit?: number;
+}) {
   return useQuery({
     queryKey: championshipKeys.list(params ?? {}),
-    queryFn:  () => championshipService.list(params),
+    queryFn: () => championshipService.list(params)
   });
 }
 
 export function useChampionship(id: string) {
   return useQuery({
     queryKey: championshipKeys.detail(id),
-    queryFn:  () => championshipService.getById(id),
+    queryFn: () => championshipService.getById(id)
   });
 }
 
 export function useCreateChampionship() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (data: CreateChampionshipData) => championshipService.create(data),
-    onSuccess: () => qc.invalidateQueries({ queryKey: championshipKeys.all }),
+    mutationFn: (data: CreateChampionshipData) =>
+      championshipService.create(data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: championshipKeys.all })
   });
 }
 ```
@@ -349,17 +363,17 @@ O middleware usa a API de verificação do Better Auth client no lado do servido
 
 ## RSC vs Client Component — Regra de Decisão
 
-| Cenário | Componente |
-|---------|-----------|
-| Busca de dados inicial da página | **Server Component** + `services/` direto |
-| Dados que mudam com interação do usuário | `useQuery` em **Client Component** |
-| Mutations (criar, editar, deletar) | `useMutation` em **Client Component** |
-| Formulários com validação | `'use client'` + `react-hook-form` + `zod` |
-| Dados de sessão do usuário logado | `useSession()` em **Client Component** |
-| Estado de UI (sidebar, modals) | Zustand store em **Client Component** |
-| Filtros e paginação na URL | `useSearchParams` em **Client Component** |
-| Dados estáticos (textos, labels) | **Server Component** |
-| Gráficos e visualizações interativas | **Client Component** |
+| Cenário                                  | Componente                                 |
+| ---------------------------------------- | ------------------------------------------ |
+| Busca de dados inicial da página         | **Server Component** + `services/` direto  |
+| Dados que mudam com interação do usuário | `useQuery` em **Client Component**         |
+| Mutations (criar, editar, deletar)       | `useMutation` em **Client Component**      |
+| Formulários com validação                | `'use client'` + `react-hook-form` + `zod` |
+| Dados de sessão do usuário logado        | `useSession()` em **Client Component**     |
+| Estado de UI (sidebar, modals)           | Zustand store em **Client Component**      |
+| Filtros e paginação na URL               | `useSearchParams` em **Client Component**  |
+| Dados estáticos (textos, labels)         | **Server Component**                       |
+| Gráficos e visualizações interativas     | **Client Component**                       |
 
 ---
 
@@ -391,16 +405,16 @@ flowchart TD
 
 ## Páginas e Rotas
 
-| Rota | Tipo | Proteção | Descrição |
-|------|------|----------|-----------|
-| `/login` | SC + CC | pública | Login OAuth Google/Discord |
-| `/` | SC | autenticado | Redirect para `/championships` |
-| `/profile` | SC + CC | autenticado | Perfil + conta Riot + verificação |
-| `/friends` | SC + CC | autenticado | Lista de amigos + pedidos pendentes |
-| `/championships` | SC + CC | autenticado | Meus campeonatos paginados |
-| `/championships/new` | CC | autenticado | Criar campeonato |
-| `/championships/[id]` | SC + CC | autenticado | Leaderboard + membros |
-| `/championships/[id]/settings` | CC | autenticado + owner | Editar campeonato |
+| Rota                           | Tipo    | Proteção            | Descrição                           |
+| ------------------------------ | ------- | ------------------- | ----------------------------------- |
+| `/login`                       | SC + CC | pública             | Login OAuth Google/Discord          |
+| `/`                            | SC      | autenticado         | Redirect para `/championships`      |
+| `/profile`                     | SC + CC | autenticado         | Perfil + conta Riot + verificação   |
+| `/friends`                     | SC + CC | autenticado         | Lista de amigos + pedidos pendentes |
+| `/championships`               | SC + CC | autenticado         | Meus campeonatos paginados          |
+| `/championships/new`           | CC      | autenticado         | Criar campeonato                    |
+| `/championships/[id]`          | SC + CC | autenticado         | Leaderboard + membros               |
+| `/championships/[id]/settings` | CC      | autenticado + owner | Editar campeonato                   |
 
 ---
 
@@ -429,18 +443,18 @@ interface UIState {
 
 ## Convenções de Nomenclatura
 
-| Padrão | Exemplo |
-|--------|---------|
-| Arquivos de componente | `leaderboard-table.tsx` |
-| Arquivos de hook | `use-pagination.ts` |
-| Arquivos de service | `championship.service.ts` |
-| Arquivos de queries | `championship.queries.ts` |
-| Arquivos de store | `ui.store.ts` |
-| Schemas Zod | `championship.schema.ts` |
-| Tipos/interfaces | `PascalCase` — `Championship`, `PaginatedResponse<T>` |
-| Constantes | `UPPER_SNAKE_CASE` |
-| Query keys | `camelCase` objects com `as const` — `championshipKeys` |
-| Componentes co-localizados | `_components/` (prefixo underscore) |
+| Padrão                     | Exemplo                                                 |
+| -------------------------- | ------------------------------------------------------- |
+| Arquivos de componente     | `leaderboard-table.tsx`                                 |
+| Arquivos de hook           | `use-pagination.ts`                                     |
+| Arquivos de service        | `championship.service.ts`                               |
+| Arquivos de queries        | `championship.queries.ts`                               |
+| Arquivos de store          | `ui.store.ts`                                           |
+| Schemas Zod                | `championship.schema.ts`                                |
+| Tipos/interfaces           | `PascalCase` — `Championship`, `PaginatedResponse<T>`   |
+| Constantes                 | `UPPER_SNAKE_CASE`                                      |
+| Query keys                 | `camelCase` objects com `as const` — `championshipKeys` |
+| Componentes co-localizados | `_components/` (prefixo underscore)                     |
 
 ---
 
@@ -472,11 +486,11 @@ export function makeQueryClient() {
   return new QueryClient({
     defaultOptions: {
       queries: {
-        staleTime: 60 * 1000,      // 1 minuto — evita refetch desnecessário
+        staleTime: 60 * 1000, // 1 minuto — evita refetch desnecessário
         retry: 1,
-        refetchOnWindowFocus: false,
-      },
-    },
+        refetchOnWindowFocus: false
+      }
+    }
   });
 }
 ```
