@@ -3,6 +3,7 @@ import { getSession } from '@/lib/session';
 import { Providers } from '@/providers';
 import { Sidebar } from '@/components/layout/sidebar';
 import { Header } from '@/components/layout/header';
+import { RiotVerificationModal } from '@/components/shared/riot-verification-modal';
 
 export default async function AppLayout({
   children
@@ -30,6 +31,7 @@ export default async function AppLayout({
           <main className="flex-1 overflow-y-auto">{children}</main>
         </div>
       </div>
+      <RiotVerificationModal />
     </Providers>
   );
 }
