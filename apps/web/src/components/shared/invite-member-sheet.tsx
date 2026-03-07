@@ -19,6 +19,7 @@ import {
   useChampionshipMembers,
   useInviteMember
 } from '@/queries/championship.queries';
+import { useSession } from '@/hooks/use-session';
 import { Users } from 'lucide-react';
 
 export function InviteMemberSheet() {
@@ -26,7 +27,10 @@ export function InviteMemberSheet() {
     useUIStore();
   const championshipId = inviteSheetChampionshipId ?? '';
 
-  const { data: friendships } = useFriendships();
+  const { data: session } = useSession();
+  const currentUserId = session?.user.id ?? '';
+
+  const { data: friendshipsData } = useFriendships();
   const { data: membersData } = useChampionshipMembers(championshipId);
   const { mutate: inviteMember } = useInviteMember(championshipId);
 
@@ -38,17 +42,12 @@ export function InviteMemberSheet() {
       .map(m => m.userId)
   );
 
-  const eligibleFriends = (friendships ?? []).filter(f => {
-    const friend =
-      f.requester.id === f.addressee.id ? f.requester : f.addressee;
-    // Determine which side is the friend (not the current user — we check riotAccount on both sides)
-    return !existingUserIds.has(friend.id);
-  });
-
-  // We need to check which friend has a riotAccount — friendships only have FriendUser (no riotAccount)
-  // The plan says: amigo TEM riotAccount vinculado e verificado
-  // Since FriendUser doesn't carry riotAccount, we show all eligible friends and rely on backend to reject
-  // (or we can show all and let the server validate)
+  const eligibleFriends = (friendshipsData?.data ?? [])
+    .map(f => ({
+      friendship: f,
+      friend: f.requester.id === currentUserId ? f.addressee : f.requester
+    }))
+    .filter(({ friend }) => !existingUserIds.has(friend.id));
 
   function handleInvite(userId: string) {
     setLoadingMap(prev => ({ ...prev, [userId]: true }));
@@ -81,11 +80,10 @@ export function InviteMemberSheet() {
             />
           ) : (
             <div className="flex flex-col gap-2 pb-6">
-              {eligibleFriends.map(f => {
-                const friend = f.addressee;
+              {eligibleFriends.map(({ friendship, friend }) => {
                 const isLoading = loadingMap[friend.id];
                 return (
-                  <div key={f.id} className="flex items-center gap-3 py-2">
+                  <div key={friendship.id} className="flex items-center gap-3 py-2">
                     <UserAvatar user={friend} size="md" />
                     <span className="flex-1 text-sm font-medium truncate">
                       {friend.name}
