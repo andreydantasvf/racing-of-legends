@@ -1,0 +1,121 @@
+'use client';
+
+import { Users } from 'lucide-react';
+import { toast } from 'sonner';
+import { Skeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/shared/empty-state';
+import { MemberCard } from '@/components/shared/member-card';
+import { useUIStore } from '@/store/ui.store';
+import {
+  useChampionshipMembers,
+  useRemoveMember
+} from '@/queries/championship.queries';
+import type { ChampionshipStatus } from '@/types/championship.types';
+
+interface LeaderboardProps {
+  championshipId: string;
+  championshipStatus: ChampionshipStatus;
+  currentUserId: string;
+  isOwner: boolean;
+}
+
+export function Leaderboard({
+  championshipId,
+  championshipStatus,
+  currentUserId,
+  isOwner
+}: LeaderboardProps) {
+  const { openScoreHistory } = useUIStore();
+  const { data, isLoading } = useChampionshipMembers(championshipId);
+  const { mutate: removeMember } = useRemoveMember(championshipId);
+
+  const members = (data?.data ?? [])
+    .filter(m => m.inviteStatus === 'ACCEPTED')
+    .sort((a, b) => b.totalPoints - a.totalPoints);
+
+  // Include non-accepted members (PENDING/DECLINED) at the end without rank
+  const pendingMembers = (data?.data ?? []).filter(
+    m => m.inviteStatus !== 'ACCEPTED'
+  );
+
+  function handleRemove(memberId: string) {
+    removeMember(memberId, {
+      onSuccess: () => toast.success('Membro removido'),
+      onError: (err: unknown) =>
+        toast.error(err instanceof Error ? err.message : 'Erro ao remover')
+    });
+  }
+
+  function handleLeave(memberId: string) {
+    removeMember(memberId, {
+      onSuccess: () => toast.success('Você saiu do campeonato'),
+      onError: (err: unknown) =>
+        toast.error(err instanceof Error ? err.message : 'Erro ao sair')
+    });
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      <h2
+        className="text-lg font-bold"
+        style={{ fontFamily: 'var(--font-heading), serif' }}
+      >
+        Classificação
+      </h2>
+
+      {isLoading && (
+        <div className="flex flex-col gap-3">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <Skeleton key={i} className="h-20 rounded-xl bg-arena-surface" />
+          ))}
+        </div>
+      )}
+
+      {!isLoading && members.length === 0 && pendingMembers.length === 0 && (
+        <EmptyState
+          icon={<Users size={28} />}
+          title="Nenhum membro ainda"
+          description="Convide amigos para começar o campeonato"
+        />
+      )}
+
+      {!isLoading && (
+        <div className="flex flex-col gap-3">
+          {members.map((member, idx) => (
+            <MemberCard
+              key={member.id}
+              member={member}
+              rank={idx + 1}
+              isOwner={isOwner}
+              isCurrentUser={member.userId === currentUserId}
+              championshipId={championshipId}
+              championshipStatus={championshipStatus}
+              onRemove={handleRemove}
+              onViewScores={openScoreHistory}
+              onLeave={handleLeave}
+            />
+          ))}
+
+          {pendingMembers.length > 0 && members.length > 0 && (
+            <div className="h-px bg-arena-border my-1" />
+          )}
+
+          {pendingMembers.map((member, idx) => (
+            <MemberCard
+              key={member.id}
+              member={member}
+              rank={members.length + idx + 1}
+              isOwner={isOwner}
+              isCurrentUser={member.userId === currentUserId}
+              championshipId={championshipId}
+              championshipStatus={championshipStatus}
+              onRemove={handleRemove}
+              onViewScores={openScoreHistory}
+              onLeave={handleLeave}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
