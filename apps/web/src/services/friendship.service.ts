@@ -2,12 +2,15 @@ import type {
   Friendship,
   CreateFriendshipData
 } from '@/types/friendship.types';
+import type { PaginatedResponse } from '@/types/api.types';
 import { api } from '@/lib/api';
 
 export const friendshipService = {
-  list: (): Promise<Friendship[]> => api.get('/friendships'),
-  pending: (): Promise<Friendship[]> => api.get('/friendships/pending'),
-  sent: (): Promise<Friendship[]> => api.get('/friendships/sent'),
+  list: (): Promise<PaginatedResponse<Friendship>> => api.get('/friendships'),
+  pending: (): Promise<PaginatedResponse<Friendship>> =>
+    api.get('/friendships/pending'),
+  sent: (): Promise<PaginatedResponse<Friendship>> =>
+    api.get('/friendships/sent'),
   create: (data: CreateFriendshipData): Promise<Friendship> =>
     api.post('/friendships', data),
   accept: (id: string): Promise<Friendship> =>
