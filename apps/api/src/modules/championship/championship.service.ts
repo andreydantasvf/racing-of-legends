@@ -87,8 +87,8 @@ export class ChampionshipService {
 
     const championship = await this.championshipRepository.create({
       ...dto,
-      startDate: new Date(dto.startDate),
-      endDate: new Date(dto.endDate),
+      startDate: new Date(`${dto.startDate.slice(0, 10)}T00:00:00.000-03:00`),
+      endDate: new Date(`${dto.endDate.slice(0, 10)}T23:59:59.999-03:00`),
       ownerId
     });
 
@@ -141,12 +141,19 @@ export class ChampionshipService {
     this.assertStatus(championship, 'DRAFT');
 
     if (dto.startDate || dto.endDate) {
-      const start = dto.startDate
-        ? new Date(dto.startDate)
-        : championship.startDate;
-      const end = dto.endDate ? new Date(dto.endDate) : championship.endDate;
-      if (end <= start) {
-        throw new BadRequestException('endDate deve ser posterior a startDate');
+      // Convert stored UTC dates back to BRT (UTC-3) for day comparison
+      const toBrtDateStr = (d: Date) =>
+        new Date(d.getTime() - 3 * 60 * 60 * 1000).toISOString().slice(0, 10);
+      const startStr = dto.startDate
+        ? dto.startDate.slice(0, 10)
+        : toBrtDateStr(championship.startDate);
+      const endStr = dto.endDate
+        ? dto.endDate.slice(0, 10)
+        : toBrtDateStr(championship.endDate);
+      if (endStr < startStr) {
+        throw new BadRequestException(
+          'endDate deve ser igual ou posterior a startDate'
+        );
       }
     }
 
@@ -164,8 +171,18 @@ export class ChampionshipService {
       ...(dto.csPerMinPoints !== undefined
         ? { csPerMinPoints: dto.csPerMinPoints }
         : {}),
-      ...(dto.startDate ? { startDate: new Date(dto.startDate) } : {}),
-      ...(dto.endDate ? { endDate: new Date(dto.endDate) } : {})
+      ...(dto.startDate
+        ? {
+            startDate: new Date(
+              `${dto.startDate.slice(0, 10)}T00:00:00.000-03:00`
+            )
+          }
+        : {}),
+      ...(dto.endDate
+        ? {
+            endDate: new Date(`${dto.endDate.slice(0, 10)}T23:59:59.999-03:00`)
+          }
+        : {})
     });
     return this.toResponseDto(updated);
   }

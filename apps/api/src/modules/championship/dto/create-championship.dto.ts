@@ -21,10 +21,12 @@ class IsAfterStartDateConstraint implements ValidatorConstraintInterface {
   validate(endDate: string, args: ValidationArguments): boolean {
     const obj = args.object as { startDate?: string };
     if (!obj.startDate || !endDate) return true;
-    return new Date(endDate) > new Date(obj.startDate);
+    // Compare only the date part (YYYY-MM-DD) — same day is valid because
+    // the service stores startDate at 00:00:00Z and endDate at 23:59:59Z
+    return endDate.slice(0, 10) >= obj.startDate.slice(0, 10);
   }
   defaultMessage(): string {
-    return 'endDate deve ser posterior a startDate';
+    return 'endDate deve ser igual ou posterior a startDate';
   }
 }
 
@@ -32,10 +34,12 @@ class IsAfterStartDateConstraint implements ValidatorConstraintInterface {
 class IsFutureDateConstraint implements ValidatorConstraintInterface {
   validate(dateStr: string): boolean {
     if (!dateStr) return true;
-    const date = new Date(dateStr);
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    return date >= today;
+    const dateOnly = dateStr.slice(0, 10);
+    // Compare against today in Brazil timezone (UTC-3)
+    const todayBrt = new Date(Date.now() - 3 * 60 * 60 * 1000)
+      .toISOString()
+      .slice(0, 10);
+    return dateOnly >= todayBrt;
   }
   defaultMessage(): string {
     return 'A data deve ser maior ou igual ao dia atual';
