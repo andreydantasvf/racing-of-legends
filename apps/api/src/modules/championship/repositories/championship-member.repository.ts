@@ -1,5 +1,6 @@
 import type { MemberRole, InviteStatus } from '@repo/types';
 import type { ChampionshipMember } from '../entities/championship-member.entity.js';
+import type { Championship } from '../entities/championship.entity.js';
 
 export type ChampionshipMemberWithDetails = Omit<
   ChampionshipMember,
@@ -56,4 +57,9 @@ export abstract class ChampionshipMemberRepository {
   abstract updateLastPolledAt(id: string): Promise<void>;
   abstract delete(id: string): Promise<void>;
   abstract countAccepted(championshipId: string): Promise<number>;
+  abstract findPendingForUser(
+    userId: string
+  ): Promise<
+    Array<ChampionshipMemberWithDetails & { championship: Championship }>
+  >;
 }
