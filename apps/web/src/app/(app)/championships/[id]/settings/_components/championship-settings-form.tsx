@@ -41,11 +41,46 @@ const scoringFields: Array<{
   max: number;
   step: number;
 }> = [
-  { name: 'killPoints', label: 'Abates', unit: 'pts/abate', min: -10, max: 10, step: 0.5 },
-  { name: 'deathPoints', label: 'Mortes', unit: 'pts/morte', min: -10, max: 10, step: 0.5 },
-  { name: 'assistPoints', label: 'Assistências', unit: 'pts/assist', min: -10, max: 10, step: 0.5 },
-  { name: 'winPoints', label: 'Vitória', unit: 'pts/vitória', min: 0, max: 20, step: 1 },
-  { name: 'csPerMinPoints', label: 'CS por Minuto', unit: 'pts/cs/min', min: 0, max: 5, step: 0.1 }
+  {
+    name: 'killPoints',
+    label: 'Abates',
+    unit: 'pts/abate',
+    min: -10,
+    max: 10,
+    step: 0.5
+  },
+  {
+    name: 'deathPoints',
+    label: 'Mortes',
+    unit: 'pts/morte',
+    min: -10,
+    max: 10,
+    step: 0.5
+  },
+  {
+    name: 'assistPoints',
+    label: 'Assistências',
+    unit: 'pts/assist',
+    min: -10,
+    max: 10,
+    step: 0.5
+  },
+  {
+    name: 'winPoints',
+    label: 'Vitória',
+    unit: 'pts/vitória',
+    min: 0,
+    max: 20,
+    step: 1
+  },
+  {
+    name: 'csPerMinPoints',
+    label: 'CS por Minuto',
+    unit: 'pts/cs/min',
+    min: 0,
+    max: 5,
+    step: 0.1
+  }
 ];
 
 export function ChampionshipSettingsForm({
@@ -76,13 +111,22 @@ export function ChampionshipSettingsForm({
 
   function onSubmit(data: UpdateChampionshipInput) {
     setApiError(null);
-    update(data, {
-      onSuccess: () => toast.success('Salvo!'),
-      onError: (err: unknown) => {
-        const msg = err instanceof Error ? err.message : 'Erro ao salvar';
-        setApiError(msg);
+    update(
+      {
+        ...data,
+        ...(data.startDate
+          ? { startDate: `${data.startDate}T00:00:00.000Z` }
+          : {}),
+        ...(data.endDate ? { endDate: `${data.endDate}T23:59:59.999Z` } : {})
+      },
+      {
+        onSuccess: () => toast.success('Salvo!'),
+        onError: (err: unknown) => {
+          const msg = err instanceof Error ? err.message : 'Erro ao salvar';
+          setApiError(msg);
+        }
       }
-    });
+    );
   }
 
   return (

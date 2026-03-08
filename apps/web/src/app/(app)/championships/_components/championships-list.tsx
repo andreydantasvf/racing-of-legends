@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Trophy, Plus } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { parseLocalDate } from '@/lib/date-utils';
 import { useChampionships } from '@/queries/championship.queries';
 import { EmptyState } from '@/components/shared/empty-state';
 import { Badge } from '@/components/ui/badge';
@@ -50,9 +51,9 @@ function StatusBadge({ status }: { status: ChampionshipStatus }) {
 }
 
 function formatDateRange(start: string, end: string | null): string {
-  const startFmt = format(new Date(start), 'd MMM', { locale: ptBR });
+  const startFmt = format(parseLocalDate(start), 'd MMM', { locale: ptBR });
   if (!end) return `A partir de ${startFmt}`;
-  const endFmt = format(new Date(end), 'd MMM yyyy', { locale: ptBR });
+  const endFmt = format(parseLocalDate(end), 'd MMM yyyy', { locale: ptBR });
   return `${startFmt} — ${endFmt}`;
 }
 

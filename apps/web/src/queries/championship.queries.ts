@@ -11,6 +11,7 @@ export const championshipKeys = {
     [...championshipKeys.all, 'list', filters] as const,
   detail: (id: string) => [...championshipKeys.all, 'detail', id] as const,
   members: (id: string) => [...championshipKeys.detail(id), 'members'] as const,
+  pendingInvites: () => [...championshipKeys.all, 'pending-invites'] as const,
   memberScores: (championshipId: string, memberId: string) =>
     [
       ...championshipKeys.all,
@@ -131,5 +132,44 @@ export function useMemberScores(
     queryFn: () =>
       championshipService.getMemberScores(championshipId, memberId, params),
     enabled: !!championshipId && !!memberId
+  });
+}
+
+export function useMyPendingInvites() {
+  return useQuery({
+    queryKey: championshipKeys.pendingInvites(),
+    queryFn: championshipService.getMyPendingInvites
+  });
+}
+
+export function useAcceptInvite() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      championshipId,
+      memberId
+    }: {
+      championshipId: string;
+      memberId: string;
+    }) => championshipService.acceptInvite(championshipId, memberId),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: championshipKeys.all });
+    }
+  });
+}
+
+export function useDeclineInvite() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      championshipId,
+      memberId
+    }: {
+      championshipId: string;
+      memberId: string;
+    }) => championshipService.declineInvite(championshipId, memberId),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: championshipKeys.pendingInvites() });
+    }
   });
 }

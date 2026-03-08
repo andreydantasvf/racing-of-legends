@@ -136,17 +136,24 @@ export function CreateChampionshipForm() {
 
   function onSubmit(data: CreateChampionshipInput) {
     setApiError(null);
-    createChampionship(data, {
-      onSuccess: created => {
-        toast.success('Campeonato criado com sucesso!');
-        router.push(`/championships/${created.id}`);
+    createChampionship(
+      {
+        ...data,
+        startDate: `${data.startDate}T00:00:00.000Z`,
+        endDate: `${data.endDate}T23:59:59.999Z`
       },
-      onError: (err: unknown) => {
-        const msg =
-          err instanceof Error ? err.message : 'Erro ao criar campeonato';
-        setApiError(msg);
+      {
+        onSuccess: created => {
+          toast.success('Campeonato criado com sucesso!');
+          router.push(`/championships/${created.id}`);
+        },
+        onError: (err: unknown) => {
+          const msg =
+            err instanceof Error ? err.message : 'Erro ao criar campeonato';
+          setApiError(msg);
+        }
       }
-    });
+    );
   }
 
   return (

@@ -2,6 +2,7 @@
 
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { parseLocalDate } from '@/lib/date-utils';
 import { Loader2, UserPlus, Zap, CheckSquare } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -81,13 +82,15 @@ export function ChampionshipHeader({
   }
 
   function formatDateRange() {
-    const start = format(new Date(championship.startDate), "d 'de' MMM", {
+    const start = format(parseLocalDate(championship.startDate), "d 'de' MMM", {
       locale: ptBR
     });
     if (!championship.endDate) return `A partir de ${start}`;
-    const end = format(new Date(championship.endDate), "d 'de' MMM 'de' yyyy", {
-      locale: ptBR
-    });
+    const end = format(
+      parseLocalDate(championship.endDate),
+      "d 'de' MMM 'de' yyyy",
+      { locale: ptBR }
+    );
     return `${start} — ${end}`;
   }
 

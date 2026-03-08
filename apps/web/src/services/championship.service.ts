@@ -4,7 +4,8 @@ import type {
   CreateChampionshipData,
   UpdateChampionshipData,
   ChampionshipMember,
-  ChampionshipScore
+  ChampionshipScore,
+  PendingInvite
 } from '@/types/championship.types';
 import type { PaginatedResponse } from '@/types/api.types';
 
@@ -70,5 +71,8 @@ export const championshipService = {
   ) =>
     api.get<PaginatedResponse<ChampionshipScore>>(
       `/championships/${id}/members/${memberId}/scores` + toQueryString(params)
-    )
+    ),
+
+  getMyPendingInvites: () =>
+    api.get<PendingInvite[]>('/championships/pending-invites')
 };
