@@ -76,4 +76,14 @@ export interface PendingInvite {
   inviteStatus: 'PENDING';
   createdAt: string;
   championship: Championship;
+  invitedBy: {
+    id: string;
+    name: string;
+    image: string | null;
+    riotAccount: {
+      gameName: string;
+      tagLine: string;
+      profileIconId: number | null;
+    } | null;
+  };
 }
