@@ -40,7 +40,7 @@ export class PrismaChampionshipMatchScoreRepository extends ChampionshipMatchSco
       include: {
         matchParticipant: { include: { match: true } }
       },
-      orderBy: { createdAt: 'desc' },
+      orderBy: { matchParticipant: { match: { gameStartTime: 'desc' } } },
       skip: options?.skip,
       take: options?.take
     });

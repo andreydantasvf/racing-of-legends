@@ -14,6 +14,28 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useUIStore } from '@/store/ui.store';
 import { useMemberScores } from '@/queries/championship.queries';
 
+function timeAgo(dateStr: string): string {
+  const diffMs = Date.now() - new Date(dateStr).getTime();
+  const diffSec = Math.floor(diffMs / 1000);
+
+  if (diffSec < 60) return `${diffSec}s atrás`;
+
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return `${diffMin}min atrás`;
+
+  const diffHrs = Math.floor(diffMin / 60);
+  if (diffHrs < 24) return `${diffHrs}h atrás`;
+
+  const diffDays = Math.floor(diffHrs / 24);
+  if (diffDays < 7) return `${diffDays}d atrás`;
+
+  const diffWeeks = Math.floor(diffDays / 7);
+  if (diffWeeks < 4) return `${diffWeeks} sem. atrás`;
+
+  const diffMonths = Math.floor(diffDays / 30);
+  return `${diffMonths} mes${diffMonths !== 1 ? 'es' : ''} atrás`;
+}
+
 interface ScoreHistoryDialogProps {
   championshipId: string;
 }
@@ -89,9 +111,14 @@ export function ScoreHistoryDialog({
                         alt={participant.championName}
                         className="w-8 h-8 rounded-lg object-cover shrink-0"
                       />
-                      <span className="text-sm font-medium flex-1">
-                        {participant.championName}
-                      </span>
+                      <div className="flex flex-col flex-1 min-w-0">
+                        <span className="text-sm font-medium">
+                          {participant.championName}
+                        </span>
+                        <span className="text-xs text-muted-foreground">
+                          {timeAgo(match.gameStartTime)}
+                        </span>
+                      </div>
                       <span
                         className={`text-xs font-bold px-2 py-0.5 rounded-full ${
                           participant.win

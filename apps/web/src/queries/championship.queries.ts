@@ -124,7 +124,10 @@ export function useMemberScores(
   params?: { page?: number; limit?: number }
 ) {
   return useQuery({
-    queryKey: championshipKeys.memberScores(championshipId, memberId),
+    queryKey: [
+      ...championshipKeys.memberScores(championshipId, memberId),
+      params
+    ],
     queryFn: () =>
       championshipService.getMemberScores(championshipId, memberId, params),
     enabled: !!championshipId && !!memberId
