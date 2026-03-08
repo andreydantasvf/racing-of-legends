@@ -29,6 +29,30 @@ export type CreateMemberData = {
 
 export type PaginationOptions = { skip?: number; take?: number };
 
+export type InviterInfo = {
+  id: string;
+  name: string;
+  image: string | null;
+  riotAccount: {
+    gameName: string;
+    tagLine: string;
+    profileIconId: number | null;
+  } | null;
+};
+
+export type PendingInviteRaw = ChampionshipMemberWithDetails & {
+  championship: Championship & {
+    owner: { id: string; name: string; image: string | null };
+    members: Array<{
+      riotAccount: {
+        gameName: string;
+        tagLine: string;
+        profileIconId: number | null;
+      } | null;
+    }>;
+  };
+};
+
 export abstract class ChampionshipMemberRepository {
   abstract findById(id: string): Promise<ChampionshipMemberWithDetails | null>;
   abstract findByChampionshipId(
@@ -57,9 +81,5 @@ export abstract class ChampionshipMemberRepository {
   abstract updateLastPolledAt(id: string): Promise<void>;
   abstract delete(id: string): Promise<void>;
   abstract countAccepted(championshipId: string): Promise<number>;
-  abstract findPendingForUser(
-    userId: string
-  ): Promise<
-    Array<ChampionshipMemberWithDetails & { championship: Championship }>
-  >;
+  abstract findPendingForUser(userId: string): Promise<PendingInviteRaw[]>;
 }

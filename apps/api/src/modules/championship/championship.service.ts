@@ -219,11 +219,18 @@ export class ChampionshipService {
         const memberCount = await this.memberRepository.countAccepted(
           invite.championship.id
         );
+        const ownerMember = invite.championship.members[0];
         return {
           id: invite.id,
           inviteStatus: 'PENDING' as const,
           createdAt: invite.createdAt,
-          championship: { ...invite.championship, memberCount }
+          championship: { ...invite.championship, memberCount },
+          invitedBy: {
+            id: invite.championship.owner.id,
+            name: invite.championship.owner.name,
+            image: invite.championship.owner.image,
+            riotAccount: ownerMember?.riotAccount ?? null
+          }
         } as PendingInviteResponseDto;
       })
     );

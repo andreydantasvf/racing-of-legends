@@ -4,11 +4,11 @@ import { PrismaService } from '../../../database/prisma.service';
 import {
   ChampionshipMemberRepository,
   type ChampionshipMemberWithDetails,
+  type PendingInviteRaw,
   type CreateMemberData,
   type PaginationOptions
 } from './championship-member.repository';
 import type { ChampionshipMember } from '../entities/championship-member.entity.js';
-import type { Championship } from '../entities/championship.entity.js';
 
 const memberIncludes = {
   user: { select: { id: true, name: true, image: true } },
@@ -118,17 +118,26 @@ export class PrismaChampionshipMemberRepository extends ChampionshipMemberReposi
     });
   }
 
-  findPendingForUser(
-    userId: string
-  ): Promise<
-    Array<ChampionshipMemberWithDetails & { championship: Championship }>
-  > {
+  findPendingForUser(userId: string): Promise<PendingInviteRaw[]> {
     return this.prisma.championshipMember.findMany({
       where: { userId, inviteStatus: 'PENDING' },
-      include: { ...memberIncludes, championship: true },
+      include: {
+        ...memberIncludes,
+        championship: {
+          include: {
+            owner: { select: { id: true, name: true, image: true } },
+            members: {
+              where: { role: 'OWNER' },
+              include: {
+                riotAccount: {
+                  select: { gameName: true, tagLine: true, profileIconId: true }
+                }
+              }
+            }
+          }
+        }
+      },
       orderBy: { createdAt: 'desc' }
-    }) as Promise<
-      Array<ChampionshipMemberWithDetails & { championship: Championship }>
-    >;
+    }) as Promise<PendingInviteRaw[]>;
   }
 }
