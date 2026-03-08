@@ -22,6 +22,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     throw new ApiError(res.status, error.message ?? 'Erro desconhecido');
   }
 
+  if (res.status === 204) {
+    return {} as T; // No content, return empty object
+  }
+
   return res.json() as Promise<T>;
 }
 
