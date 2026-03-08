@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import type { ChampionshipStatus, GameMode } from '@repo/types';
 
 export class ChampionshipResponseDto {
   @ApiProperty({ example: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890' })
@@ -17,13 +18,13 @@ export class ChampionshipResponseDto {
   declare endDate: Date;
 
   @ApiProperty({ example: 'DRAFT', enum: ['DRAFT', 'ACTIVE', 'FINISHED'] })
-  declare status: string;
+  declare status: ChampionshipStatus;
 
   @ApiProperty({
     example: 'RANKED_SOLO_5x5',
     enum: ['RANKED_SOLO_5x5', 'RANKED_FLEX_5x5']
   })
-  declare gameMode: string;
+  declare gameMode: GameMode;
 
   @ApiProperty({ example: 3 })
   declare killPoints: number;

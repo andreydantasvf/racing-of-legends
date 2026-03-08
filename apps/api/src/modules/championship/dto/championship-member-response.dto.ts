@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import type { MemberRole, InviteStatus } from '@repo/types';
 import { UserSummaryDto } from '../../user/dto/user-summary.dto';
 
 class RiotAccountSummaryDto {
@@ -29,13 +30,13 @@ export class ChampionshipMemberResponseDto {
   declare userId: string;
 
   @ApiProperty({ example: 'MEMBER', enum: ['OWNER', 'MEMBER'] })
-  declare role: string;
+  declare role: MemberRole;
 
   @ApiProperty({
     example: 'ACCEPTED',
     enum: ['PENDING', 'ACCEPTED', 'DECLINED']
   })
-  declare inviteStatus: string;
+  declare inviteStatus: InviteStatus;
 
   @ApiProperty({ example: 42.5 })
   declare totalPoints: number;
@@ -43,8 +44,8 @@ export class ChampionshipMemberResponseDto {
   @ApiProperty({ type: () => UserSummaryDto })
   declare user: UserSummaryDto;
 
-  @ApiProperty({ type: () => RiotAccountSummaryDto })
-  declare riotAccount: RiotAccountSummaryDto;
+  @ApiProperty({ type: () => RiotAccountSummaryDto, nullable: true })
+  declare riotAccount: RiotAccountSummaryDto | null;
 
   @ApiProperty({
     example: '2025-06-01T12:00:00.000Z',

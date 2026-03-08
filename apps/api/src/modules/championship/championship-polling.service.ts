@@ -57,7 +57,7 @@ export class ChampionshipPollingService {
     );
 
     for (const member of members) {
-      if (!member.riotAccount.puuid) continue;
+      if (!member.riotAccount?.puuid) continue;
 
       try {
         await this.processMember(championship, member);
@@ -73,6 +73,7 @@ export class ChampionshipPollingService {
     championship: Championship,
     member: ChampionshipMemberWithDetails
   ): Promise<void> {
+    if (!member.riotAccount) return;
     const { puuid, region } = member.riotAccount;
     if (!puuid) return;
 

@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import type { FriendshipStatus } from '@repo/types';
 import { UserSummaryDto } from '../../user/dto/user-summary.dto';
 
 export class FriendshipResponseDto {
@@ -15,7 +16,7 @@ export class FriendshipResponseDto {
     example: 'PENDING',
     enum: ['PENDING', 'ACCEPTED', 'REJECTED']
   })
-  declare status: string;
+  declare status: FriendshipStatus;
 
   @ApiProperty({ example: '2025-01-01T00:00:00.000Z' })
   declare createdAt: Date;

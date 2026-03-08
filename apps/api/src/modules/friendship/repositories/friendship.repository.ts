@@ -1,6 +1,8 @@
+import type { FriendshipStatus } from '@repo/types';
 import type { Friendship } from '../entities/friendship.entity.js';
 
-export type FriendshipWithUsers = Friendship & {
+export type FriendshipWithUsers = Omit<Friendship, 'status'> & {
+  status: FriendshipStatus;
   requester: { id: string; name: string; image: string | null };
   addressee: { id: string; name: string; image: string | null };
 };
@@ -34,7 +36,7 @@ export abstract class FriendshipRepository {
   }): Promise<FriendshipWithUsers>;
   abstract updateStatus(
     id: string,
-    status: string
+    status: FriendshipStatus
   ): Promise<FriendshipWithUsers>;
   abstract delete(id: string): Promise<void>;
   abstract areFriends(userIdA: string, userIdB: string): Promise<boolean>;

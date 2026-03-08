@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import type { InviteStatus } from '@repo/types';
 import { PrismaService } from '../../../database/prisma.service';
 import {
   ChampionshipMemberRepository,
@@ -32,7 +33,7 @@ export class PrismaChampionshipMemberRepository extends ChampionshipMemberReposi
     return this.prisma.championshipMember.findUnique({
       where: { id },
       include: memberIncludes
-    });
+    }) as Promise<ChampionshipMemberWithDetails | null>;
   }
 
   findByChampionshipId(
@@ -45,7 +46,7 @@ export class PrismaChampionshipMemberRepository extends ChampionshipMemberReposi
       orderBy: { totalPoints: 'desc' },
       skip: options?.skip,
       take: options?.take
-    });
+    }) as Promise<ChampionshipMemberWithDetails[]>;
   }
 
   countByChampionshipId(championshipId: string): Promise<number> {
@@ -68,25 +69,25 @@ export class PrismaChampionshipMemberRepository extends ChampionshipMemberReposi
       where: { championshipId, inviteStatus: 'ACCEPTED' },
       include: memberIncludes,
       orderBy: { totalPoints: 'desc' }
-    });
+    }) as Promise<ChampionshipMemberWithDetails[]>;
   }
 
   create(data: CreateMemberData): Promise<ChampionshipMemberWithDetails> {
     return this.prisma.championshipMember.create({
       data,
       include: memberIncludes
-    });
+    }) as Promise<ChampionshipMemberWithDetails>;
   }
 
   updateInviteStatus(
     id: string,
-    status: string
+    status: InviteStatus
   ): Promise<ChampionshipMemberWithDetails> {
     return this.prisma.championshipMember.update({
       where: { id },
       data: { inviteStatus: status },
       include: memberIncludes
-    });
+    }) as Promise<ChampionshipMemberWithDetails>;
   }
 
   updateTotalPoints(

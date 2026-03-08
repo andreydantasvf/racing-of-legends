@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import type { FriendshipStatus } from '@repo/types';
 import type { Friendship } from '../../../generated/prisma/client.js';
 import { PrismaService } from '../../../database/prisma.service';
 import {
@@ -9,6 +10,11 @@ import {
 
 const userSelect = { id: true, name: true, image: true };
 
+const friendshipIncludes = {
+  requester: { select: userSelect },
+  addressee: { select: userSelect }
+};
+
 @Injectable()
 export class PrismaFriendshipRepository extends FriendshipRepository {
   constructor(private readonly prisma: PrismaService) {
@@ -18,11 +24,8 @@ export class PrismaFriendshipRepository extends FriendshipRepository {
   findById(id: string): Promise<FriendshipWithUsers | null> {
     return this.prisma.friendship.findUnique({
       where: { id },
-      include: {
-        requester: { select: userSelect },
-        addressee: { select: userSelect }
-      }
-    });
+      include: friendshipIncludes
+    }) as Promise<FriendshipWithUsers | null>;
   }
 
   findByUsers(
@@ -48,14 +51,11 @@ export class PrismaFriendshipRepository extends FriendshipRepository {
         status: 'ACCEPTED',
         OR: [{ requesterId: userId }, { addresseeId: userId }]
       },
-      include: {
-        requester: { select: userSelect },
-        addressee: { select: userSelect }
-      },
+      include: friendshipIncludes,
       orderBy: { updatedAt: 'desc' },
       skip: options?.skip,
       take: options?.take
-    });
+    }) as Promise<FriendshipWithUsers[]>;
   }
 
   countFriends(userId: string): Promise<number> {
@@ -73,14 +73,11 @@ export class PrismaFriendshipRepository extends FriendshipRepository {
   ): Promise<FriendshipWithUsers[]> {
     return this.prisma.friendship.findMany({
       where: { addresseeId: userId, status: 'PENDING' },
-      include: {
-        requester: { select: userSelect },
-        addressee: { select: userSelect }
-      },
+      include: friendshipIncludes,
       orderBy: { createdAt: 'desc' },
       skip: options?.skip,
       take: options?.take
-    });
+    }) as Promise<FriendshipWithUsers[]>;
   }
 
   countPendingReceived(userId: string): Promise<number> {
@@ -95,14 +92,11 @@ export class PrismaFriendshipRepository extends FriendshipRepository {
   ): Promise<FriendshipWithUsers[]> {
     return this.prisma.friendship.findMany({
       where: { requesterId: userId, status: 'PENDING' },
-      include: {
-        requester: { select: userSelect },
-        addressee: { select: userSelect }
-      },
+      include: friendshipIncludes,
       orderBy: { createdAt: 'desc' },
       skip: options?.skip,
       take: options?.take
-    });
+    }) as Promise<FriendshipWithUsers[]>;
   }
 
   countPendingSent(userId: string): Promise<number> {
@@ -117,22 +111,19 @@ export class PrismaFriendshipRepository extends FriendshipRepository {
   }): Promise<FriendshipWithUsers> {
     return this.prisma.friendship.create({
       data,
-      include: {
-        requester: { select: userSelect },
-        addressee: { select: userSelect }
-      }
-    });
+      include: friendshipIncludes
+    }) as Promise<FriendshipWithUsers>;
   }
 
-  updateStatus(id: string, status: string): Promise<FriendshipWithUsers> {
+  updateStatus(
+    id: string,
+    status: FriendshipStatus
+  ): Promise<FriendshipWithUsers> {
     return this.prisma.friendship.update({
       where: { id },
       data: { status },
-      include: {
-        requester: { select: userSelect },
-        addressee: { select: userSelect }
-      }
-    });
+      include: friendshipIncludes
+    }) as Promise<FriendshipWithUsers>;
   }
 
   async delete(id: string): Promise<void> {

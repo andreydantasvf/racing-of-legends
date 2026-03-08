@@ -66,7 +66,7 @@ export class ChampionshipService {
     const memberCount = await this.memberRepository.countAccepted(
       championship.id
     );
-    return { ...championship, memberCount };
+    return { ...championship, memberCount } as ChampionshipResponseDto;
   }
 
   // ──────────────────────── CRUD ────────────────────────

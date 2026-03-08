@@ -1,6 +1,12 @@
+import type { MemberRole, InviteStatus } from '@repo/types';
 import type { ChampionshipMember } from '../entities/championship-member.entity.js';
 
-export type ChampionshipMemberWithDetails = ChampionshipMember & {
+export type ChampionshipMemberWithDetails = Omit<
+  ChampionshipMember,
+  'role' | 'inviteStatus'
+> & {
+  role: MemberRole;
+  inviteStatus: InviteStatus;
   user: { id: string; name: string; image: string | null };
   riotAccount: {
     id: string;
@@ -9,15 +15,15 @@ export type ChampionshipMemberWithDetails = ChampionshipMember & {
     region: string;
     profileIconId: number | null;
     puuid: string | null;
-  };
+  } | null;
 };
 
 export type CreateMemberData = {
   championshipId: string;
   userId: string;
   riotAccountId: string;
-  role?: string;
-  inviteStatus?: string;
+  role?: MemberRole;
+  inviteStatus?: InviteStatus;
 };
 
 export type PaginationOptions = { skip?: number; take?: number };
@@ -41,7 +47,7 @@ export abstract class ChampionshipMemberRepository {
   ): Promise<ChampionshipMemberWithDetails>;
   abstract updateInviteStatus(
     id: string,
-    status: string
+    status: InviteStatus
   ): Promise<ChampionshipMemberWithDetails>;
   abstract updateTotalPoints(
     id: string,
