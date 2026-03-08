@@ -89,7 +89,7 @@ export function useChampionshipMembers(
   params?: { page?: number; limit?: number }
 ) {
   return useQuery({
-    queryKey: championshipKeys.members(id),
+    queryKey: [...championshipKeys.members(id), params],
     queryFn: () => championshipService.listMembers(id, params)
   });
 }
