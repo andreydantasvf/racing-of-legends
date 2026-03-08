@@ -28,6 +28,20 @@ class IsAfterStartDateConstraint implements ValidatorConstraintInterface {
   }
 }
 
+@ValidatorConstraint({ name: 'isFutureDate', async: false })
+class IsFutureDateConstraint implements ValidatorConstraintInterface {
+  validate(dateStr: string): boolean {
+    if (!dateStr) return true;
+    const date = new Date(dateStr);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return date >= today;
+  }
+  defaultMessage(): string {
+    return 'A data deve ser maior ou igual ao dia atual';
+  }
+}
+
 export class CreateChampionshipDto {
   @ApiProperty({ example: 'Liga dos Amigos - Season 1', maxLength: 100 })
   @IsNotEmpty()
@@ -37,6 +51,7 @@ export class CreateChampionshipDto {
 
   @ApiProperty({ example: '2025-06-01T00:00:00.000Z' })
   @IsDateString()
+  @Validate(IsFutureDateConstraint)
   declare startDate: string;
 
   @ApiProperty({ example: '2025-06-30T23:59:59.000Z' })
