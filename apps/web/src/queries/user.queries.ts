@@ -26,3 +26,11 @@ export function useUpdateCurrentUser() {
     onSuccess: () => qc.invalidateQueries({ queryKey: userKeys.me() })
   });
 }
+
+export function useDeleteCurrentUser() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => userService.deleteMe(),
+    onSuccess: () => qc.clear()
+  });
+}
