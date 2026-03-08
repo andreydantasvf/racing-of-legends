@@ -1,7 +1,7 @@
 'use client';
 
 import { use, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { notFound, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -40,11 +40,16 @@ export default function ChampionshipSettingsPage({ params }: PageProps) {
     );
   }
 
-  if (isError || !championship) {
+  if (!championship) {
+    return notFound();
+  }
+
+  if (isError) {
     return (
-      <div className="max-w-2xl mx-auto p-6 md:p-8">
+      <div className="max-w-5xl mx-auto p-6 md:p-8">
         <p className="text-sm text-muted-foreground">
-          Campeonato não encontrado.
+          Ocorreu um problema ao carregar o campeonato. Por favor, tente
+          novamente mais tarde.
         </p>
       </div>
     );

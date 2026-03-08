@@ -10,6 +10,7 @@ import { ChampionshipHeader } from './_components/championship-header';
 import { Leaderboard } from './_components/leaderboard';
 import { InviteMemberSheet } from '@/components/shared/invite-member-sheet';
 import { ScoreHistoryDialog } from '@/components/shared/score-history-dialog';
+import { notFound } from 'next/navigation';
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -37,11 +38,16 @@ export default function ChampionshipDetailPage({ params }: PageProps) {
     );
   }
 
-  if (isError || !championship) {
+  if (!championship) {
+    return notFound();
+  }
+
+  if (isError) {
     return (
       <div className="max-w-5xl mx-auto p-6 md:p-8">
         <p className="text-sm text-muted-foreground">
-          Campeonato não encontrado.
+          Ocorreu um problema ao carregar o campeonato. Por favor, tente
+          novamente mais tarde.
         </p>
       </div>
     );
