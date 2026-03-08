@@ -27,8 +27,7 @@ export function ChampionshipDangerZone({
   disabled
 }: ChampionshipDangerZoneProps) {
   const router = useRouter();
-  const { mutate: deleteChampionship, isPending } =
-    useDeleteChampionship();
+  const { mutate: deleteChampionship, isPending } = useDeleteChampionship();
 
   function handleDelete() {
     deleteChampionship(championshipId, {
