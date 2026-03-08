@@ -28,6 +28,7 @@ import { Session } from '@thallesp/nestjs-better-auth';
 import type { UserSession } from '@thallesp/nestjs-better-auth';
 import { ChampionshipService } from './championship.service';
 import { ChampionshipResponseDto } from './dto/championship-response.dto';
+import { PendingInviteResponseDto } from './dto/pending-invite-response.dto';
 import { CreateChampionshipDto } from './dto/create-championship.dto';
 import { UpdateChampionshipDto } from './dto/update-championship.dto';
 import { PaginationQueryDto } from '../../shared/dto/pagination-query.dto';
@@ -76,6 +77,15 @@ export class ChampionshipController {
       query?.page,
       query?.limit
     );
+  }
+
+  @Get('pending-invites')
+  @ApiOperation({ summary: 'Listar convites pendentes do usuário autenticado' })
+  @ApiOkResponse({ type: PendingInviteResponseDto, isArray: true })
+  getMyPendingInvites(
+    @Session() session: UserSession
+  ): Promise<PendingInviteResponseDto[]> {
+    return this.championshipService.getMyPendingInvites(session.user.id);
   }
 
   @Get(':id')

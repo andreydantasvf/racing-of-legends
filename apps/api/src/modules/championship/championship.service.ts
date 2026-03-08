@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { RiotAccountService } from '../riot-account/riot-account.service';
 import type { ChampionshipResponseDto } from './dto/championship-response.dto';
+import type { PendingInviteResponseDto } from './dto/pending-invite-response.dto';
 import type { CreateChampionshipDto } from './dto/create-championship.dto';
 import type { UpdateChampionshipDto } from './dto/update-championship.dto';
 import { ChampionshipMemberRepository } from './repositories/championship-member.repository';
@@ -190,6 +191,25 @@ export class ChampionshipService {
       status: 'ACTIVE'
     });
     return this.toResponseDto(updated);
+  }
+
+  async getMyPendingInvites(
+    userId: string
+  ): Promise<PendingInviteResponseDto[]> {
+    const invites = await this.memberRepository.findPendingForUser(userId);
+    return Promise.all(
+      invites.map(async invite => {
+        const memberCount = await this.memberRepository.countAccepted(
+          invite.championship.id
+        );
+        return {
+          id: invite.id,
+          inviteStatus: 'PENDING' as const,
+          createdAt: invite.createdAt,
+          championship: { ...invite.championship, memberCount }
+        } as PendingInviteResponseDto;
+      })
+    );
   }
 
   async finish(id: string, userId: string): Promise<ChampionshipResponseDto> {
