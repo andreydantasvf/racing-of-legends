@@ -1,12 +1,1 @@
-export interface PaginatedResponse<T> {
-  data: T[];
-  total: number;
-  page: number;
-  limit: number;
-  totalPages: number;
-}
-
-export interface ApiErrorBody {
-  message: string;
-  statusCode: number;
-}
+export type { PaginatedResponse, ApiErrorBody } from '@repo/types';

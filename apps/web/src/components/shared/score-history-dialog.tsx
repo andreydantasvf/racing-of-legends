@@ -69,64 +69,78 @@ export function ScoreHistoryDialog({
             </p>
           ) : (
             <div className="flex flex-col gap-3 pb-4">
-              {entries.map(entry => (
-                <div
-                  key={entry.id}
-                  className="rounded-xl border border-arena-border bg-arena-surface p-3"
-                >
-                  <div className="flex items-center gap-3">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={`https://ddragon.leagueoflegends.com/cdn/15.1.1/img/champion/${entry.champion}.png`}
-                      alt={entry.champion}
-                      className="w-8 h-8 rounded-lg object-cover shrink-0"
-                    />
-                    <span className="text-sm font-medium flex-1">
-                      {entry.champion}
-                    </span>
-                    <span
-                      className={`text-xs font-bold px-2 py-0.5 rounded-full ${
-                        entry.win
-                          ? 'bg-win/15 text-win border border-win/30'
-                          : 'bg-loss/15 text-loss border border-loss/30'
-                      }`}
-                    >
-                      {entry.win ? 'V' : 'D'}
-                    </span>
-                    <span className="font-mono font-bold text-sm text-hextech-gold">
-                      {entry.breakdown.total.toFixed(1)} pts
-                    </span>
-                  </div>
+              {entries.map(entry => {
+                const { participant, match, breakdown } = entry;
+                const durationMinutes = match.gameDuration / 60;
+                const totalCs =
+                  participant.totalMinionsKilled +
+                  participant.neutralMinionsKilled;
+                const csPerMin =
+                  durationMinutes > 0 ? totalCs / durationMinutes : 0;
+                return (
+                  <div
+                    key={entry.id}
+                    className="rounded-xl border border-arena-border bg-arena-surface p-3"
+                  >
+                    <div className="flex items-center gap-3">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={`https://ddragon.leagueoflegends.com/cdn/15.1.1/img/champion/${participant.championName}.png`}
+                        alt={participant.championName}
+                        className="w-8 h-8 rounded-lg object-cover shrink-0"
+                      />
+                      <span className="text-sm font-medium flex-1">
+                        {participant.championName}
+                      </span>
+                      <span
+                        className={`text-xs font-bold px-2 py-0.5 rounded-full ${
+                          participant.win
+                            ? 'bg-win/15 text-win border border-win/30'
+                            : 'bg-loss/15 text-loss border border-loss/30'
+                        }`}
+                      >
+                        {participant.win ? 'V' : 'D'}
+                      </span>
+                      <span className="font-mono font-bold text-sm text-hextech-gold">
+                        {entry.points.toFixed(1)} pts
+                      </span>
+                    </div>
 
-                  <div className="flex items-center gap-3 mt-2 text-xs text-muted-foreground">
-                    <span>
-                      <span className="text-kills">{entry.kills}</span>/
-                      <span className="text-deaths">{entry.deaths}</span>/
-                      <span className="text-assists">{entry.assists}</span>
-                    </span>
-                    <span>{entry.csPerMin.toFixed(1)} cs/min</span>
-                    <span>{entry.durationMinutes.toFixed(0)} min</span>
-                  </div>
+                    <div className="flex items-center gap-3 mt-2 text-xs text-muted-foreground">
+                      <span>
+                        <span className="text-kills">{participant.kills}</span>/
+                        <span className="text-deaths">
+                          {participant.deaths}
+                        </span>
+                        /
+                        <span className="text-assists">
+                          {participant.assists}
+                        </span>
+                      </span>
+                      <span>{csPerMin.toFixed(1)} cs/min</span>
+                      <span>{durationMinutes.toFixed(0)} min</span>
+                    </div>
 
-                  <div className="flex flex-wrap gap-1.5 mt-2">
-                    <span className="text-xs px-1.5 py-0.5 rounded bg-kills/10 text-kills">
-                      K: +{entry.breakdown.killPoints.toFixed(1)}
-                    </span>
-                    <span className="text-xs px-1.5 py-0.5 rounded bg-deaths/10 text-deaths">
-                      M: {entry.breakdown.deathPoints.toFixed(1)}
-                    </span>
-                    <span className="text-xs px-1.5 py-0.5 rounded bg-assists/10 text-assists">
-                      A: +{entry.breakdown.assistPoints.toFixed(1)}
-                    </span>
-                    <span className="text-xs px-1.5 py-0.5 rounded bg-win/10 text-win">
-                      V: +{entry.breakdown.winPoints.toFixed(1)}
-                    </span>
-                    <span className="text-xs px-1.5 py-0.5 rounded bg-cs/10 text-cs">
-                      CS: +{entry.breakdown.csPerMinPoints.toFixed(1)}
-                    </span>
+                    <div className="flex flex-wrap gap-1.5 mt-2">
+                      <span className="text-xs px-1.5 py-0.5 rounded bg-kills/10 text-kills">
+                        K: +{breakdown.kills.toFixed(1)}
+                      </span>
+                      <span className="text-xs px-1.5 py-0.5 rounded bg-deaths/10 text-deaths">
+                        M: {breakdown.deaths.toFixed(1)}
+                      </span>
+                      <span className="text-xs px-1.5 py-0.5 rounded bg-assists/10 text-assists">
+                        A: +{breakdown.assists.toFixed(1)}
+                      </span>
+                      <span className="text-xs px-1.5 py-0.5 rounded bg-win/10 text-win">
+                        V: +{breakdown.win.toFixed(1)}
+                      </span>
+                      <span className="text-xs px-1.5 py-0.5 rounded bg-cs/10 text-cs">
+                        CS: +{breakdown.cs.toFixed(1)}
+                      </span>
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </ScrollArea>

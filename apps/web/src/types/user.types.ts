@@ -1,9 +1,1 @@
-export interface User {
-  id: string;
-  name: string;
-  email: string;
-  emailVerified: boolean;
-  image: string | null;
-  createdAt: string;
-  updatedAt: string;
-}
+export type { User, UserSummary } from '@repo/types';

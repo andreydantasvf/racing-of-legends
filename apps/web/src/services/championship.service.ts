@@ -4,7 +4,7 @@ import type {
   CreateChampionshipData,
   UpdateChampionshipData,
   ChampionshipMember,
-  ScoreEntry
+  ChampionshipScore
 } from '@/types/championship.types';
 import type { PaginatedResponse } from '@/types/api.types';
 
@@ -68,7 +68,7 @@ export const championshipService = {
     memberId: string,
     params?: { page?: number; limit?: number }
   ) =>
-    api.get<PaginatedResponse<ScoreEntry>>(
+    api.get<PaginatedResponse<ChampionshipScore>>(
       `/championships/${id}/members/${memberId}/scores` + toQueryString(params)
     )
 };
