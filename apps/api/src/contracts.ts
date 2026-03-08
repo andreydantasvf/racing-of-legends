@@ -18,6 +18,7 @@ import type {
   Championship,
   ChampionshipMember,
   ChampionshipScore,
+  PendingInvite,
   AssertExtends,
   SerializeDTO
 } from '@repo/types';
@@ -29,6 +30,7 @@ import type { FriendshipResponseDto } from './modules/friendship/dto/friendship-
 import type { ChampionshipResponseDto } from './modules/championship/dto/championship-response.dto.js';
 import type { ChampionshipMemberResponseDto } from './modules/championship/dto/championship-member-response.dto.js';
 import type { ChampionshipScoreResponseDto } from './modules/championship/dto/championship-score-response.dto.js';
+import type { PendingInviteResponseDto } from './modules/championship/dto/pending-invite-response.dto.js';
 
 // ─── User ────────────────────────────────────────────────────────────────────
 type _CheckUser = AssertExtends<SerializeDTO<UserResponseDto>, User>;
@@ -62,6 +64,10 @@ type _CheckChampionshipScore = AssertExtends<
   SerializeDTO<ChampionshipScoreResponseDto>,
   ChampionshipScore
 >;
+type _CheckPendingInvite = AssertExtends<
+  SerializeDTO<PendingInviteResponseDto>,
+  PendingInvite
+>;
 
 // Prevent "unused type" tree-shaking — referenced but never evaluated at runtime
 export type ContractChecks = [
@@ -71,5 +77,6 @@ export type ContractChecks = [
   _CheckFriendship,
   _CheckChampionship,
   _CheckChampionshipMember,
-  _CheckChampionshipScore
+  _CheckChampionshipScore,
+  _CheckPendingInvite
 ];

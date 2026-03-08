@@ -8,6 +8,7 @@ export type {
   Championship,
   ChampionshipMember,
   ChampionshipScore,
+  PendingInvite,
   ScoreBreakdown,
   ScoreMatch,
   ScoreParticipant,

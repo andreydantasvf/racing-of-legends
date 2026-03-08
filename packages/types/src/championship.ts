@@ -70,3 +70,10 @@ export interface ChampionshipScore {
   participant: ScoreParticipant;
   createdAt: string;
 }
+
+export interface PendingInvite {
+  id: string;
+  inviteStatus: 'PENDING';
+  createdAt: string;
+  championship: Championship;
+}
