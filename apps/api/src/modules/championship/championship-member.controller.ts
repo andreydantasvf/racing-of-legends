@@ -6,7 +6,6 @@ import {
   HttpCode,
   HttpStatus,
   Param,
-  ParseUUIDPipe,
   Patch,
   Post,
   Query
@@ -54,7 +53,7 @@ export class ChampionshipMemberController {
   })
   invite(
     @Session() session: UserSession,
-    @Param('championshipId', ParseUUIDPipe) championshipId: string,
+    @Param('championshipId') championshipId: string,
     @Body() dto: InviteMemberDto
   ): Promise<ChampionshipMemberResponseDto> {
     return this.memberService.invite(championshipId, session.user.id, dto);
@@ -68,7 +67,7 @@ export class ChampionshipMemberController {
   @ApiForbiddenResponse({ description: 'Você não é membro deste campeonato' })
   findAll(
     @Session() session: UserSession,
-    @Param('championshipId', ParseUUIDPipe) championshipId: string,
+    @Param('championshipId') championshipId: string,
     @Query() query: PaginationQueryDto
   ): Promise<PaginatedResponseDto<ChampionshipMemberResponseDto>> {
     return this.memberService.findByChampionshipId(
@@ -88,8 +87,8 @@ export class ChampionshipMemberController {
   @ApiNotFoundResponse({ description: 'Membro não encontrado' })
   accept(
     @Session() session: UserSession,
-    @Param('championshipId', ParseUUIDPipe) championshipId: string,
-    @Param('memberId', ParseUUIDPipe) memberId: string
+    @Param('championshipId') championshipId: string,
+    @Param('memberId') memberId: string
   ): Promise<ChampionshipMemberResponseDto> {
     return this.memberService.accept(championshipId, memberId, session.user.id);
   }
@@ -103,8 +102,8 @@ export class ChampionshipMemberController {
   @ApiNotFoundResponse({ description: 'Membro não encontrado' })
   decline(
     @Session() session: UserSession,
-    @Param('championshipId', ParseUUIDPipe) championshipId: string,
-    @Param('memberId', ParseUUIDPipe) memberId: string
+    @Param('championshipId') championshipId: string,
+    @Param('memberId') memberId: string
   ): Promise<ChampionshipMemberResponseDto> {
     return this.memberService.decline(
       championshipId,
@@ -125,8 +124,8 @@ export class ChampionshipMemberController {
   @ApiNotFoundResponse({ description: 'Membro não encontrado' })
   getMemberScores(
     @Session() session: UserSession,
-    @Param('championshipId', ParseUUIDPipe) championshipId: string,
-    @Param('memberId', ParseUUIDPipe) memberId: string,
+    @Param('championshipId') championshipId: string,
+    @Param('memberId') memberId: string,
     @Query() query: PaginationQueryDto
   ): Promise<PaginatedResponseDto<ChampionshipScoreResponseDto>> {
     return this.memberService.getMemberScores(
@@ -152,8 +151,8 @@ export class ChampionshipMemberController {
   @ApiNotFoundResponse({ description: 'Membro não encontrado' })
   remove(
     @Session() session: UserSession,
-    @Param('championshipId', ParseUUIDPipe) championshipId: string,
-    @Param('memberId', ParseUUIDPipe) memberId: string
+    @Param('championshipId') championshipId: string,
+    @Param('memberId') memberId: string
   ): Promise<void> {
     return this.memberService.remove(championshipId, memberId, session.user.id);
   }

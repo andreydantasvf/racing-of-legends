@@ -6,7 +6,6 @@ import {
   HttpCode,
   HttpStatus,
   Param,
-  ParseUUIDPipe,
   Patch,
   Post,
   Query
@@ -114,7 +113,7 @@ export class FriendshipController {
   @ApiConflictResponse({ description: 'Pedido não está pendente' })
   accept(
     @Session() session: UserSession,
-    @Param('id', ParseUUIDPipe) id: string
+    @Param('id') id: string
   ): Promise<FriendshipResponseDto> {
     return this.friendshipService.accept(id, session.user.id);
   }
@@ -128,7 +127,7 @@ export class FriendshipController {
   @ApiConflictResponse({ description: 'Pedido não está pendente' })
   reject(
     @Session() session: UserSession,
-    @Param('id', ParseUUIDPipe) id: string
+    @Param('id') id: string
   ): Promise<FriendshipResponseDto> {
     return this.friendshipService.reject(id, session.user.id);
   }
@@ -143,7 +142,7 @@ export class FriendshipController {
   })
   delete(
     @Session() session: UserSession,
-    @Param('id', ParseUUIDPipe) id: string
+    @Param('id') id: string
   ): Promise<void> {
     return this.friendshipService.delete(id, session.user.id);
   }

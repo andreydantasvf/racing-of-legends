@@ -6,7 +6,6 @@ import {
   HttpCode,
   HttpStatus,
   Param,
-  ParseUUIDPipe,
   Patch,
   Post,
   Query
@@ -86,7 +85,7 @@ export class ChampionshipController {
   @ApiForbiddenResponse({ description: 'Você não é membro deste campeonato' })
   findOne(
     @Session() session: UserSession,
-    @Param('id', ParseUUIDPipe) id: string
+    @Param('id') id: string
   ): Promise<ChampionshipResponseDto> {
     return this.championshipService.findById(id, session.user.id);
   }
@@ -98,7 +97,7 @@ export class ChampionshipController {
   @ApiConflictResponse({ description: 'Campeonato não está em DRAFT' })
   update(
     @Session() session: UserSession,
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id') id: string,
     @Body() dto: UpdateChampionshipDto
   ): Promise<ChampionshipResponseDto> {
     return this.championshipService.update(id, session.user.id, dto);
@@ -112,7 +111,7 @@ export class ChampionshipController {
   @ApiConflictResponse({ description: 'Campeonato não está em DRAFT' })
   delete(
     @Session() session: UserSession,
-    @Param('id', ParseUUIDPipe) id: string
+    @Param('id') id: string
   ): Promise<void> {
     return this.championshipService.delete(id, session.user.id);
   }
@@ -130,7 +129,7 @@ export class ChampionshipController {
   @ApiConflictResponse({ description: 'Campeonato não está em DRAFT' })
   activate(
     @Session() session: UserSession,
-    @Param('id', ParseUUIDPipe) id: string
+    @Param('id') id: string
   ): Promise<ChampionshipResponseDto> {
     return this.championshipService.activate(id, session.user.id);
   }
@@ -143,7 +142,7 @@ export class ChampionshipController {
   @ApiConflictResponse({ description: 'Campeonato não está em ACTIVE' })
   finish(
     @Session() session: UserSession,
-    @Param('id', ParseUUIDPipe) id: string
+    @Param('id') id: string
   ): Promise<ChampionshipResponseDto> {
     return this.championshipService.finish(id, session.user.id);
   }
