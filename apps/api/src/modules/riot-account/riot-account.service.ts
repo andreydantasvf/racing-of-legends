@@ -199,6 +199,10 @@ export class RiotAccountService {
       throw new BadRequestException('Account is missing PUUID data');
     }
 
+    await this.riotCache.invalidate(
+      RiotCacheService.summonerKey(account.region, account.puuid)
+    );
+
     const summoner = await this.riotApi.getSummonerByPuuid(
       account.region as RiotPlatform,
       account.puuid
