@@ -125,6 +125,7 @@ model Championship {
   deathPoints    Float                @default(-1)
   assistPoints   Float                @default(1)
   winPoints      Float                @default(5)
+  lossPoints     Float                @default(-2)
   csPerMinPoints Float                @default(0.5)
   createdAt      DateTime             @default(now())
   updatedAt      DateTime             @updatedAt
