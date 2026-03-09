@@ -168,6 +168,7 @@ export class ChampionshipService {
         ? { assistPoints: dto.assistPoints }
         : {}),
       ...(dto.winPoints !== undefined ? { winPoints: dto.winPoints } : {}),
+      ...(dto.lossPoints !== undefined ? { lossPoints: dto.lossPoints } : {}),
       ...(dto.csPerMinPoints !== undefined
         ? { csPerMinPoints: dto.csPerMinPoints }
         : {}),

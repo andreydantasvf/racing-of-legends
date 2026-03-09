@@ -18,6 +18,7 @@ function toBreakdown(json: Prisma.JsonValue): {
   deaths: number;
   assists: number;
   win: number;
+  loss: number;
   cs: number;
 } {
   const b = json as Record<string, number>;
@@ -26,6 +27,7 @@ function toBreakdown(json: Prisma.JsonValue): {
     deaths: b.deaths ?? 0,
     assists: b.assists ?? 0,
     win: b.win ?? 0,
+    loss: b.loss ?? 0,
     cs: b.cs ?? 0
   };
 }
@@ -55,14 +57,16 @@ export class ChampionshipScoreService {
     const deaths = round2(participant.deaths * championship.deathPoints);
     const assists = round2(participant.assists * championship.assistPoints);
     const win = participant.win ? championship.winPoints : 0;
+    const loss = participant.win ? 0 : championship.lossPoints;
     const cs = round2(csPerMin * championship.csPerMinPoints);
 
-    const points = round2(kills + deaths + assists + win + cs);
+    const points = round2(kills + deaths + assists + win + loss + cs);
     const breakdown: Record<string, number> = {
       kills,
       deaths,
       assists,
       win,
+      loss,
       cs
     };
 
