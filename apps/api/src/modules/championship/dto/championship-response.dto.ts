@@ -38,6 +38,9 @@ export class ChampionshipResponseDto {
   @ApiProperty({ example: 5 })
   declare winPoints: number;
 
+  @ApiProperty({ example: -2 })
+  declare lossPoints: number;
+
   @ApiProperty({ example: 0.5 })
   declare csPerMinPoints: number;
 

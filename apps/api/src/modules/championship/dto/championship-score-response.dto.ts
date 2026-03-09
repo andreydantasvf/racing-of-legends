@@ -13,6 +13,12 @@ class ScoreBreakdownDto {
   @ApiProperty({ example: 5, description: 'winPoints se ganhou, 0 se perdeu' })
   declare win: number;
 
+  @ApiProperty({
+    example: -2,
+    description: 'lossPoints se perdeu, 0 se ganhou'
+  })
+  declare loss: number;
+
   @ApiProperty({ example: 4.5, description: '(cs/min) × csPerMinPoints' })
   declare cs: number;
 }

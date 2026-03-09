@@ -64,6 +64,13 @@ export class UpdateChampionshipDto {
   @Max(20)
   declare winPoints?: number;
 
+  @ApiPropertyOptional({ example: -2 })
+  @IsOptional()
+  @IsNumber()
+  @Min(-10)
+  @Max(0)
+  declare lossPoints?: number;
+
   @ApiPropertyOptional({ example: 0.5 })
   @IsOptional()
   @IsNumber()
