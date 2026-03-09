@@ -158,9 +158,15 @@ export function ScoreHistoryDialog({
                       <span className="text-xs px-1.5 py-0.5 rounded bg-assists/10 text-assists">
                         A: +{breakdown.assists.toFixed(1)}
                       </span>
-                      <span className="text-xs px-1.5 py-0.5 rounded bg-win/10 text-win">
-                        V: +{breakdown.win.toFixed(1)}
-                      </span>
+                      {participant.win ? (
+                        <span className="text-xs px-1.5 py-0.5 rounded bg-win/10 text-win">
+                          V: +{breakdown.win.toFixed(1)}
+                        </span>
+                      ) : (
+                        <span className="text-xs px-1.5 py-0.5 rounded bg-loss/10 text-loss">
+                          D: {breakdown.loss.toFixed(1)}
+                        </span>
+                      )}
                       <span className="text-xs px-1.5 py-0.5 rounded bg-cs/10 text-cs">
                         CS: +{breakdown.cs.toFixed(1)}
                       </span>

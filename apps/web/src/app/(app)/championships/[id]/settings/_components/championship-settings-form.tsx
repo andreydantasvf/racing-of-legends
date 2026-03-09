@@ -33,6 +33,7 @@ const scoringFields: Array<{
     | 'deathPoints'
     | 'assistPoints'
     | 'winPoints'
+    | 'lossPoints'
     | 'csPerMinPoints'
   >;
   label: string;
@@ -74,6 +75,14 @@ const scoringFields: Array<{
     step: 1
   },
   {
+    name: 'lossPoints',
+    label: 'Derrota',
+    unit: 'pts/derrota',
+    min: -10,
+    max: 0,
+    step: 0.5
+  },
+  {
     name: 'csPerMinPoints',
     label: 'CS por Minuto',
     unit: 'pts/cs/min',
@@ -105,6 +114,7 @@ export function ChampionshipSettingsForm({
       deathPoints: championship.deathPoints,
       assistPoints: championship.assistPoints,
       winPoints: championship.winPoints,
+      lossPoints: championship.lossPoints,
       csPerMinPoints: championship.csPerMinPoints
     }
   });

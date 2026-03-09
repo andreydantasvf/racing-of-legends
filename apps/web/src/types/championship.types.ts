@@ -24,6 +24,7 @@ export interface CreateChampionshipData {
   deathPoints: number;
   assistPoints: number;
   winPoints: number;
+  lossPoints?: number;
   csPerMinPoints: number;
 }
 
@@ -35,5 +36,6 @@ export interface UpdateChampionshipData {
   deathPoints?: number;
   assistPoints?: number;
   winPoints?: number;
+  lossPoints?: number;
   csPerMinPoints?: number;
 }

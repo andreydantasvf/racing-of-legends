@@ -229,6 +229,11 @@ function InviteCard({ invite }: { invite: PendingInvite }) {
             colorClass="bg-win/10 text-win border-win/20"
           />
           <ScoreChip
+            label="D"
+            value={championship.lossPoints}
+            colorClass="bg-loss/10 text-loss border-loss/20"
+          />
+          <ScoreChip
             label="CS"
             value={championship.csPerMinPoints}
             colorClass="bg-cs/10 text-cs border-cs/20"

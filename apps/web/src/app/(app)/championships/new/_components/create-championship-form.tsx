@@ -35,6 +35,7 @@ const scoringFields: Array<{
     | 'deathPoints'
     | 'assistPoints'
     | 'winPoints'
+    | 'lossPoints'
     | 'csPerMinPoints'
   >;
   label: string;
@@ -76,6 +77,14 @@ const scoringFields: Array<{
     step: 1
   },
   {
+    name: 'lossPoints',
+    label: 'Derrota',
+    unit: 'pts/derrota',
+    min: -10,
+    max: 0,
+    step: 0.5
+  },
+  {
     name: 'csPerMinPoints',
     label: 'CS por Minuto',
     unit: 'pts/cs/min',
@@ -104,6 +113,7 @@ export function CreateChampionshipForm() {
       deathPoints: -1,
       assistPoints: 1,
       winPoints: 5,
+      lossPoints: -2,
       csPerMinPoints: 0.5
     }
   });
@@ -113,6 +123,7 @@ export function CreateChampionshipForm() {
     deathPoints,
     assistPoints,
     winPoints,
+    lossPoints,
     csPerMinPoints,
     startDate
   ] = watch([
@@ -120,6 +131,7 @@ export function CreateChampionshipForm() {
     'deathPoints',
     'assistPoints',
     'winPoints',
+    'lossPoints',
     'csPerMinPoints',
     'startDate'
   ]);
@@ -130,8 +142,16 @@ export function CreateChampionshipForm() {
       2 * (deathPoints ?? 0) +
       8 * (assistPoints ?? 0) +
       (winPoints ?? 0) +
+      (lossPoints ?? 0) +
       7 * (csPerMinPoints ?? 0),
-    [killPoints, deathPoints, assistPoints, winPoints, csPerMinPoints]
+    [
+      killPoints,
+      deathPoints,
+      assistPoints,
+      winPoints,
+      lossPoints,
+      csPerMinPoints
+    ]
   );
 
   function onSubmit(data: CreateChampionshipInput) {
@@ -280,7 +300,7 @@ export function CreateChampionshipForm() {
           Pré-visualização
         </p>
         <p className="text-xs text-muted-foreground">
-          Exemplo: 10K / 2M / 8A, vitória, 7 cs/min
+          Exemplo: 10K / 2M / 8A, vitória (+derrota), 7 cs/min
         </p>
         <p className="text-lg font-mono font-bold text-hextech-gold mt-1">
           = {previewPoints.toFixed(1)} pts

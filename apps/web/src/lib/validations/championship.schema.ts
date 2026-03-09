@@ -24,6 +24,7 @@ export const createChampionshipSchema = z
     deathPoints: z.number().min(-10).max(10),
     assistPoints: z.number().min(-10).max(10),
     winPoints: z.number().min(0).max(20),
+    lossPoints: z.number().min(-10).max(0),
     csPerMinPoints: z.number().min(0).max(5)
   })
   .refine(data => data.endDate >= data.startDate, {
@@ -39,6 +40,7 @@ export const updateChampionshipSchema = z.object({
   deathPoints: z.number().min(-10).max(10).optional(),
   assistPoints: z.number().min(-10).max(10).optional(),
   winPoints: z.number().min(0).max(20).optional(),
+  lossPoints: z.number().min(-10).max(0).optional(),
   csPerMinPoints: z.number().min(0).max(5).optional()
 });
 
