@@ -18,6 +18,7 @@ export interface Championship {
   deathPoints: number;
   assistPoints: number;
   winPoints: number;
+  lossPoints: number;
   csPerMinPoints: number;
   memberCount: number;
   createdAt: string;
@@ -42,6 +43,7 @@ export interface ScoreBreakdown {
   deaths: number;
   assists: number;
   win: number;
+  loss: number;
   cs: number;
 }
 
