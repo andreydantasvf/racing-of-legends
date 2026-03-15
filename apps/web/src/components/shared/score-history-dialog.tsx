@@ -36,6 +36,15 @@ function timeAgo(dateStr: string): string {
   return `${diffMonths} mes${diffMonths !== 1 ? 'es' : ''} atrás`;
 }
 
+function ScoreChip({ label, value }: { label: string; value: number }) {
+  return (
+    <span className="text-xs px-1.5 py-0.5 rounded">
+      {label}: {value >= 0 ? '+' : ''}
+      {value.toFixed(1)}
+    </span>
+  );
+}
+
 interface ScoreHistoryDialogProps {
   championshipId: string;
 }
@@ -122,8 +131,8 @@ export function ScoreHistoryDialog({
                       <span
                         className={`text-xs font-bold px-2 py-0.5 rounded-full ${
                           participant.win
-                            ? 'bg-win/15 text-win border border-win/30'
-                            : 'bg-loss/15 text-loss border border-loss/30'
+                            ? 'bg-positive/15 text-positive border border-positive/30'
+                            : 'bg-negative/15 text-negative border border-negative/30'
                         }`}
                       >
                         {participant.win ? 'V' : 'D'}
@@ -135,12 +144,15 @@ export function ScoreHistoryDialog({
 
                     <div className="flex items-center gap-3 mt-2 text-xs text-muted-foreground">
                       <span>
-                        <span className="text-kills">{participant.kills}</span>/
-                        <span className="text-deaths">
+                        <span className="text-positive">
+                          {participant.kills}
+                        </span>
+                        /
+                        <span className="text-negative">
                           {participant.deaths}
                         </span>
                         /
-                        <span className="text-assists">
+                        <span className="text-positive">
                           {participant.assists}
                         </span>
                       </span>
@@ -149,27 +161,15 @@ export function ScoreHistoryDialog({
                     </div>
 
                     <div className="flex flex-wrap gap-1.5 mt-2">
-                      <span className="text-xs px-1.5 py-0.5 rounded bg-kills/10 text-kills">
-                        K: +{breakdown.kills.toFixed(1)}
-                      </span>
-                      <span className="text-xs px-1.5 py-0.5 rounded bg-deaths/10 text-deaths">
-                        M: {breakdown.deaths.toFixed(1)}
-                      </span>
-                      <span className="text-xs px-1.5 py-0.5 rounded bg-assists/10 text-assists">
-                        A: +{breakdown.assists.toFixed(1)}
-                      </span>
+                      <ScoreChip label="K" value={breakdown.kills} />
+                      <ScoreChip label="M" value={breakdown.deaths} />
+                      <ScoreChip label="A" value={breakdown.assists} />
                       {participant.win ? (
-                        <span className="text-xs px-1.5 py-0.5 rounded bg-win/10 text-win">
-                          V: +{breakdown.win.toFixed(1)}
-                        </span>
+                        <ScoreChip label="V" value={breakdown.win} />
                       ) : (
-                        <span className="text-xs px-1.5 py-0.5 rounded bg-loss/10 text-loss">
-                          D: {breakdown.loss.toFixed(1)}
-                        </span>
+                        <ScoreChip label="D" value={breakdown.loss} />
                       )}
-                      <span className="text-xs px-1.5 py-0.5 rounded bg-cs/10 text-cs">
-                        CS: +{breakdown.cs.toFixed(1)}
-                      </span>
+                      <ScoreChip label="CS" value={breakdown.cs} />
                     </div>
                   </div>
                 );

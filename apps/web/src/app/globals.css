@@ -1,5 +1,5 @@
-@import "tailwindcss";
-@import "tw-animate-css";
+@import 'tailwindcss';
+@import 'tw-animate-css';
 
 @custom-variant dark (&:is(.dark *));
 
@@ -69,12 +69,8 @@
   --color-tier-grandmaster: var(--tier-grandmaster);
   --color-tier-challenger: var(--tier-challenger);
   /* Match result colors */
-  --color-win: var(--win);
-  --color-loss: var(--loss);
-  --color-kills: var(--kills);
-  --color-deaths: var(--deaths);
-  --color-assists: var(--assists);
-  --color-cs: var(--cs);
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
 }
 
 :root {
@@ -92,7 +88,7 @@
   --arena-bg: oklch(0.13 0.02 260);
   --arena-surface: oklch(0.18 0.02 260);
   --arena-surface-hover: oklch(0.22 0.03 260);
-  --arena-border: oklch(0.30 0.03 260);
+  --arena-border: oklch(0.3 0.03 260);
 
   /* Ranked tier colors */
   --tier-iron: oklch(0.45 0.02 260);
@@ -107,12 +103,8 @@
   --tier-challenger: oklch(0.85 0.18 85);
 
   /* Match result */
-  --win: oklch(0.7 0.18 155);
-  --loss: oklch(0.6 0.2 25);
-  --kills: oklch(0.7 0.15 30);
-  --deaths: oklch(0.5 0.15 25);
-  --assists: oklch(0.7 0.1 200);
-  --cs: oklch(0.75 0.15 85);
+  --positive: oklch(0.7 0.18 155);
+  --negative: oklch(0.6 0.22 25);
 
   /* Semantic tokens — dark by default */
   --background: var(--arena-bg);
