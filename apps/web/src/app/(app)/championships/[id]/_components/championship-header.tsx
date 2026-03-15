@@ -35,15 +35,12 @@ const gameModeLabel: Record<string, string> = {
   RANKED_FLEX_5x5: 'Ranked Flex'
 };
 
-function ScoreChip({
-  label,
-  value,
-  colorClass
-}: {
-  label: string;
-  value: number;
-  colorClass: string;
-}) {
+function ScoreChip({ label, value }: { label: string; value: number }) {
+  const isPositive = value >= 0;
+  const colorClass = isPositive
+    ? 'bg-positive/10 text-positive border-positive/20'
+    : 'bg-negative/10 text-negative border-negative/20';
+
   return (
     <span
       className={`rounded-full px-2.5 py-1 text-xs font-mono border ${colorClass}`}
@@ -136,36 +133,14 @@ export function ChampionshipHeader({
 
         {/* Score chips */}
         <div className="flex flex-wrap gap-2">
-          <ScoreChip
-            label="K"
-            value={championship.killPoints}
-            colorClass="bg-kills/10 text-kills border-kills/20"
-          />
-          <ScoreChip
-            label="M"
-            value={championship.deathPoints}
-            colorClass="bg-deaths/10 text-deaths border-deaths/20"
-          />
-          <ScoreChip
-            label="A"
-            value={championship.assistPoints}
-            colorClass="bg-assists/10 text-assists border-assists/20"
-          />
-          <ScoreChip
-            label="V"
-            value={championship.winPoints}
-            colorClass="bg-win/10 text-win border-win/20"
-          />
-          <ScoreChip
-            label="D"
-            value={championship.lossPoints}
-            colorClass="bg-loss/10 text-loss border-loss/20"
-          />
-          <ScoreChip
-            label="CS"
-            value={championship.csPerMinPoints}
-            colorClass="bg-cs/10 text-cs border-cs/20"
-          />
+          <ScoreChip label="Kills" value={championship.killPoints} />
+          <ScoreChip label="Assist" value={championship.assistPoints} />
+          <ScoreChip label="Vitória" value={championship.winPoints} />
+          <ScoreChip label="CS" value={championship.csPerMinPoints} />
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <ScoreChip label="Mortes" value={championship.deathPoints} />
+          <ScoreChip label="Derrota" value={championship.lossPoints} />
         </div>
 
         {/* Actions */}
