@@ -27,7 +27,7 @@ export const auth = betterAuth({
   trustedOrigins: [process.env.FRONTEND_URL ?? 'http://localhost:3001'],
   advanced: {
     crossSubDomainCookies: {
-      enabled: true,
+      enabled: process.env.NODE_ENV === 'production',
       domain: '.racingoflegends.com.br'
     },
     defaultCookieAttributes: {
