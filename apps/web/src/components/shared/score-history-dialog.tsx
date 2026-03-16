@@ -130,12 +130,18 @@ export function ScoreHistoryDialog({
                       </div>
                       <span
                         className={`text-xs font-bold px-2 py-0.5 rounded-full ${
-                          participant.win
-                            ? 'bg-positive/15 text-positive border border-positive/30'
-                            : 'bg-negative/15 text-negative border border-negative/30'
+                          participant.remake
+                            ? 'bg-muted/40 text-muted-foreground border border-muted-foreground/30'
+                            : participant.win
+                              ? 'bg-positive/15 text-positive border border-positive/30'
+                              : 'bg-negative/15 text-negative border border-negative/30'
                         }`}
                       >
-                        {participant.win ? 'V' : 'D'}
+                        {participant.remake
+                          ? 'Remake'
+                          : participant.win
+                            ? 'V'
+                            : 'D'}
                       </span>
                       <span className="font-mono font-bold text-sm text-hextech-gold">
                         {entry.points.toFixed(1)} pts
@@ -164,11 +170,12 @@ export function ScoreHistoryDialog({
                       <ScoreChip label="K" value={breakdown.kills} />
                       <ScoreChip label="M" value={breakdown.deaths} />
                       <ScoreChip label="A" value={breakdown.assists} />
-                      {participant.win ? (
-                        <ScoreChip label="V" value={breakdown.win} />
-                      ) : (
-                        <ScoreChip label="D" value={breakdown.loss} />
-                      )}
+                      {!participant.remake &&
+                        (participant.win ? (
+                          <ScoreChip label="V" value={breakdown.win} />
+                        ) : (
+                          <ScoreChip label="D" value={breakdown.loss} />
+                        ))}
                       <ScoreChip label="CS" value={breakdown.cs} />
                     </div>
                   </div>
