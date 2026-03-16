@@ -28,7 +28,7 @@ export const auth = betterAuth({
   advanced: {
     crossSubDomainCookies: {
       enabled: true,
-      domain: '.racingoflegends.com'
+      domain: '.racingoflegends.com.br'
     },
     defaultCookieAttributes: {
       sameSite: 'none',
