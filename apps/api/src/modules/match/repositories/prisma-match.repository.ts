@@ -18,6 +18,7 @@ const participantSelect = {
   totalMinionsKilled: true,
   neutralMinionsKilled: true,
   win: true,
+  remake: true,
   createdAt: true
 };
 

@@ -59,7 +59,8 @@ export class MatchService {
         assists: p.assists,
         totalMinionsKilled: p.totalMinionsKilled,
         neutralMinionsKilled: p.neutralMinionsKilled,
-        win: p.win
+        win: p.win,
+        remake: p.gameEndedInEarlySurrender ?? false
       }))
     );
 

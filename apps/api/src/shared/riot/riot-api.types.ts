@@ -20,6 +20,7 @@ export interface RiotMatchParticipant {
   totalMinionsKilled: number;
   neutralMinionsKilled: number;
   win: boolean;
+  gameEndedInEarlySurrender: boolean;
   riotIdGameName: string;
   riotIdTagline: string;
   teamPosition: string;

@@ -23,6 +23,7 @@ export type CreateMatchParticipantData = {
   totalMinionsKilled: number;
   neutralMinionsKilled: number;
   win: boolean;
+  remake: boolean;
 };
 
 export abstract class MatchRepository {

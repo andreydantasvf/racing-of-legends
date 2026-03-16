@@ -58,6 +58,12 @@ class ScoreParticipantDto {
 
   @ApiProperty({ example: true })
   declare win: boolean;
+
+  @ApiProperty({
+    example: false,
+    description: 'true se a partida foi remake (gameEndedInEarlySurrender)'
+  })
+  declare remake: boolean;
 }
 
 export class ChampionshipScoreResponseDto {

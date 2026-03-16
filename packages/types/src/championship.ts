@@ -62,6 +62,7 @@ export interface ScoreParticipant {
   totalMinionsKilled: number;
   neutralMinionsKilled: number;
   win: boolean;
+  remake: boolean;
 }
 
 export interface ChampionshipScore {
