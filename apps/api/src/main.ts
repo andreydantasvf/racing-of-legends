@@ -6,11 +6,14 @@ import { useContainer } from 'class-validator';
 import helmet from 'helmet';
 import { AppModule } from './app.module';
 import { betterAuthPaths } from './modules/auth/auth-swagger.paths';
+import { NestExpressApplication } from '@nestjs/platform-express';
 
 process.env.TZ = 'UTC';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, { bodyParser: false });
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
+    bodyParser: false
+  });
 
   app.useLogger(app.get(Logger));
 
@@ -34,6 +37,7 @@ async function bootstrap() {
   );
 
   app.setGlobalPrefix('api');
+  app.set('trust proxy', 1);
 
   const config = new DocumentBuilder()
     .setTitle('Racing of Legends API')
