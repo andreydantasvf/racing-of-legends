@@ -182,6 +182,7 @@ model MatchParticipant {
   totalMinionsKilled   Int
   neutralMinionsKilled Int
   win                  Boolean
+  remake               Boolean                  @default(false)
   createdAt            DateTime                 @default(now())
   scores               ChampionshipMatchScore[]
 
