@@ -71,6 +71,7 @@
   /* Match result colors */
   --color-positive: var(--positive);
   --color-negative: var(--negative);
+  --color-neutral: var(--neutral);
 }
 
 :root {
@@ -105,6 +106,7 @@
   /* Match result */
   --positive: oklch(0.7 0.18 155);
   --negative: oklch(0.6 0.22 25);
+  --neutral: oklch(0.75 0.12 85);
 
   /* Semantic tokens — dark by default */
   --background: var(--arena-bg);
