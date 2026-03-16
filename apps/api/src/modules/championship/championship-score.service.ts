@@ -48,6 +48,13 @@ export class ChampionshipScoreService {
     championship: Championship,
     gameDuration: number
   ): { points: number; breakdown: Record<string, number> } {
+    if (participant.remake) {
+      return {
+        points: 0,
+        breakdown: { kills: 0, deaths: 0, assists: 0, win: 0, loss: 0, cs: 0 }
+      };
+    }
+
     const gameDurationMin = gameDuration / 60;
     const csPerMin =
       (participant.totalMinionsKilled + participant.neutralMinionsKilled) /
@@ -135,7 +142,8 @@ export class ChampionshipScoreService {
         assists: s.matchParticipant.assists,
         totalMinionsKilled: s.matchParticipant.totalMinionsKilled,
         neutralMinionsKilled: s.matchParticipant.neutralMinionsKilled,
-        win: s.matchParticipant.win
+        win: s.matchParticipant.win,
+        remake: s.matchParticipant.remake
       },
       createdAt: s.createdAt
     }));
