@@ -24,7 +24,13 @@ export const auth = betterAuth({
       clientSecret: process.env.DISCORD_CLIENT_SECRET as string
     }
   },
-  trustedOrigins: [process.env.FRONTEND_URL ?? 'http://localhost:3001']
+  trustedOrigins: [process.env.FRONTEND_URL ?? 'http://localhost:3001'],
+  advanced: {
+    crossSubDomainCookies: {
+      enabled: true,
+      domain: '.racingoflegends.com'
+    }
+  }
 });
 
 export type Auth = typeof auth;
