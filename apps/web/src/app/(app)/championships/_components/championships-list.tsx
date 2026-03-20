@@ -5,8 +5,12 @@ import { Trophy, Plus } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { parseLocalDate } from '@/lib/date-utils';
-import { useChampionships } from '@/queries/championship.queries';
+import {
+  useChampionships,
+  championshipKeys
+} from '@/queries/championship.queries';
 import { EmptyState } from '@/components/shared/empty-state';
+import { RefreshButton } from '@/components/shared/refresh-button';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import type {
@@ -142,12 +146,15 @@ export function ChampionshipsList() {
             Gerencie e acompanhe seus torneios
           </p>
         </div>
-        <Button asChild className="gap-2">
-          <Link href="/championships/new">
-            <Plus size={16} />
-            Criar
-          </Link>
-        </Button>
+        <div className="flex items-center gap-3">
+          <RefreshButton queryKeys={[championshipKeys.all]} size="sm" />
+          <Button asChild className="gap-2">
+            <Link href="/championships/new">
+              <Plus size={16} />
+              Criar
+            </Link>
+          </Button>
+        </div>
       </div>
 
       {/* Loading */}

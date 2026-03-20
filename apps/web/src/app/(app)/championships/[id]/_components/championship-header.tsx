@@ -19,9 +19,11 @@ import {
 } from '@/components/ui/alert-dialog';
 import { StatusBadge } from '@/components/shared/status-badge';
 import { useUIStore } from '@/store/ui.store';
+import { RefreshButton } from '@/components/shared/refresh-button';
 import {
   useActivateChampionship,
-  useFinishChampionship
+  useFinishChampionship,
+  championshipKeys
 } from '@/queries/championship.queries';
 import type { Championship } from '@/types/championship.types';
 
@@ -166,11 +168,18 @@ export function ChampionshipHeader({
                       ação não pode ser desfeita.
                     </AlertDialogDescription>
                   </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                    <AlertDialogAction onClick={handleActivate}>
-                      Ativar
-                    </AlertDialogAction>
+                  <AlertDialogFooter className="justify-between">
+                    <RefreshButton
+                      queryKeys={[championshipKeys.members(championship.id)]}
+                      size="sm"
+                    />
+
+                    <div className="flex gap-2">
+                      <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                      <AlertDialogAction onClick={handleActivate}>
+                        Ativar
+                      </AlertDialogAction>
+                    </div>
                   </AlertDialogFooter>
                 </AlertDialogContent>
               </AlertDialog>
@@ -200,14 +209,21 @@ export function ChampionshipHeader({
                       partida será contabilizada.
                     </AlertDialogDescription>
                   </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                    <AlertDialogAction
-                      onClick={handleFinish}
-                      className="bg-destructive hover:bg-destructive/90"
-                    >
-                      Finalizar
-                    </AlertDialogAction>
+                  <AlertDialogFooter className="justify-between">
+                    <RefreshButton
+                      queryKeys={[championshipKeys.members(championship.id)]}
+                      size="sm"
+                    />
+
+                    <div className="flex gap-2">
+                      <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                      <AlertDialogAction
+                        onClick={handleFinish}
+                        className="bg-destructive hover:bg-destructive/90"
+                      >
+                        Finalizar
+                      </AlertDialogAction>
+                    </div>
                   </AlertDialogFooter>
                 </AlertDialogContent>
               </AlertDialog>

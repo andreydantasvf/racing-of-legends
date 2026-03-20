@@ -2,13 +2,15 @@
 
 import { Users } from 'lucide-react';
 import { toast } from 'sonner';
+import { RefreshButton } from '@/components/shared/refresh-button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/shared/empty-state';
 import { MemberCard } from '@/components/shared/member-card';
 import { useUIStore } from '@/store/ui.store';
 import {
   useChampionshipMembers,
-  useRemoveMember
+  useRemoveMember,
+  championshipKeys
 } from '@/queries/championship.queries';
 import type { ChampionshipStatus } from '@/types/championship.types';
 
@@ -55,13 +57,22 @@ export function Leaderboard({
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <h2
-        className="text-lg font-bold"
-        style={{ fontFamily: 'var(--font-heading), serif' }}
-      >
-        Classificação
-      </h2>
+    <div className="flex flex-col gap-8">
+      <div className="flex justify-between">
+        <h2
+          className="text-lg font-bold"
+          style={{ fontFamily: 'var(--font-heading), serif' }}
+        >
+          Classificação
+        </h2>
+        <RefreshButton
+          queryKeys={[
+            championshipKeys.detail(championshipId),
+            championshipKeys.members(championshipId)
+          ]}
+          size="sm"
+        />
+      </div>
 
       {isLoading && (
         <div className="flex flex-col gap-3">

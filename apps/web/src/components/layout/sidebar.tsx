@@ -31,7 +31,7 @@ function NavItem({
       href={href}
       onClick={onClick}
       className={cn(
-        'group relative flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-200',
+        'group relative flex items-center gap-3 px-4 py-3.5 rounded-xl text-sm font-medium transition-all duration-200',
         active
           ? 'text-foreground'
           : 'text-muted-foreground hover:text-foreground'
@@ -87,7 +87,7 @@ function SidebarContent({ onNavClick }: { onNavClick?: () => void }) {
       </div>
 
       {/* Nav */}
-      <nav className="flex flex-col gap-1">
+      <nav className="flex flex-col gap-3">
         {navItems.map(item => (
           <NavItem
             key={item.href}
