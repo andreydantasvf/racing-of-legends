@@ -28,7 +28,7 @@ const statusConfig: Record<
     dotClass: 'bg-neutral'
   },
   ACTIVE: {
-    label: 'Ativo',
+    label: 'Em Andamento',
     className: 'bg-positive/15 text-positive border-positive/20',
     dotClass: 'bg-positive animate-pulse'
   },
