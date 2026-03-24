@@ -24,18 +24,18 @@ const statusConfig: Record<
 > = {
   DRAFT: {
     label: 'Rascunho',
-    className: 'bg-neutral/15 text-neutral border-neutral/20',
-    dotClass: 'bg-neutral'
+    className: 'bg-slate-100/10 text-slate-400 border-slate-600',
+    dotClass: 'bg-slate-400'
   },
   ACTIVE: {
     label: 'Ativo',
-    className: 'bg-positive/15 text-positive border-positive/20',
-    dotClass: 'bg-positive animate-pulse'
+    className: 'bg-primary/15 text-primary border-primary/20',
+    dotClass: 'bg-primary animate-pulse'
   },
   FINISHED: {
     label: 'Finalizado',
-    className: 'bg-negative/15 text-negative border-negative/20',
-    dotClass: 'bg-negative'
+    className: 'bg-accent/15 text-accent border-accent/20',
+    dotClass: 'bg-accent'
   }
 };
 
