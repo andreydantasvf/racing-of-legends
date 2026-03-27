@@ -4,28 +4,14 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
-import { Shield, ShieldCheck, RefreshCw, Loader2 } from 'lucide-react';
+import { Shield, ShieldCheck, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger
-} from '@/components/ui/alert-dialog';
 import {
   useRiotAccount,
   useVerifyRiotAccount,
-  useRefreshRiotAccount,
-  useUnlinkRiotAccount,
   useUpdateRiotAccount
 } from '@/queries/riot-account.queries';
 import {
@@ -132,8 +118,6 @@ function UpdateRiotAccountForm({
 export function RiotAccountSection() {
   const { data: account, isLoading } = useRiotAccount();
   const { mutate: verify, isPending: verifying } = useVerifyRiotAccount();
-  const { mutate: refresh, isPending: refreshing } = useRefreshRiotAccount();
-  const { mutate: unlink, isPending: unlinking } = useUnlinkRiotAccount();
 
   if (isLoading) {
     return (
@@ -282,77 +266,6 @@ export function RiotAccountSection() {
               </Button>
             </div>
           )}
-
-          {/* Actions */}
-          <div className="flex flex-col gap-3">
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={refreshing}
-              onClick={() =>
-                refresh(undefined, {
-                  onSuccess: () => toast.success('Dados atualizados!'),
-                  onError: (err: unknown) =>
-                    toast.error(
-                      err instanceof Error ? err.message : 'Erro ao sincronizar'
-                    )
-                })
-              }
-              className="self-start gap-2"
-            >
-              {refreshing ? (
-                <Loader2 size={13} className="animate-spin" />
-              ) : (
-                <RefreshCw size={13} />
-              )}
-              Sincronizar dados
-            </Button>
-
-            {/* 
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  disabled={unlinking}
-                  className="self-start text-destructive hover:text-destructive hover:bg-destructive/10"
-                >
-                  {unlinking ? (
-                    <Loader2 size={13} className="animate-spin mr-1.5" />
-                  ) : null}
-                  Desvincular conta
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Desvincular conta Riot?</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    Você será removido de campeonatos ativos onde estava
-                    participando. Esta ação não pode ser desfeita.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                  <AlertDialogAction
-                    onClick={() =>
-                      unlink(undefined, {
-                        onSuccess: () => toast.success('Conta desvinculada'),
-                        onError: (err: unknown) =>
-                          toast.error(
-                            err instanceof Error
-                              ? err.message
-                              : 'Erro ao desvincular'
-                          )
-                      })
-                    }
-                    className="bg-destructive hover:bg-destructive/90"
-                  >
-                    Desvincular
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog> */}
-          </div>
         </div>
       )}
     </div>
