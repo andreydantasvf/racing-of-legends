@@ -1,5 +1,6 @@
 'use client';
 
+import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { Trophy, Plus } from 'lucide-react';
 import { format } from 'date-fns';
@@ -11,6 +12,7 @@ import {
 } from '@/queries/championship.queries';
 import { EmptyState } from '@/components/shared/empty-state';
 import { RefreshButton } from '@/components/shared/refresh-button';
+import { StatusFilterPanel } from './status-filter-panel';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import type {
@@ -130,6 +132,34 @@ function SkeletonCard() {
 
 export function ChampionshipsList() {
   const { data, isLoading, isError } = useChampionships();
+  const [selectedStatuses, setSelectedStatuses] = useState<
+    ChampionshipStatus[]
+  >(['DRAFT', 'ACTIVE', 'FINISHED']);
+
+  const statusCounts = useMemo(() => {
+    const initial: Record<ChampionshipStatus, number> = {
+      DRAFT: 0,
+      ACTIVE: 0,
+      FINISHED: 0
+    };
+
+    if (!data?.data) return initial;
+
+    return data.data.reduce((acc, championship) => {
+      acc[championship.status] += 1;
+      return acc;
+    }, initial);
+  }, [data?.data]);
+
+  const totalChampionships = data?.data?.length ?? 0;
+
+  const filteredChampionships = useMemo(() => {
+    if (!data?.data) return [];
+    if (selectedStatuses.length === 0) return [];
+    return data.data.filter(championship =>
+      selectedStatuses.includes(championship.status)
+    );
+  }, [data?.data, selectedStatuses]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -157,6 +187,14 @@ export function ChampionshipsList() {
         </div>
       </div>
 
+      {/* Status Filter */}
+      <StatusFilterPanel
+        selectedStatuses={selectedStatuses}
+        onStatusChange={setSelectedStatuses}
+        statusCounts={statusCounts}
+        allCount={totalChampionships}
+      />
+
       {/* Loading */}
       {isLoading && (
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -182,19 +220,29 @@ export function ChampionshipsList() {
       )}
 
       {/* Empty */}
-      {!isLoading && !isError && (!data || data.data.length === 0) && (
-        <EmptyState
-          icon={<Trophy size={28} />}
-          title="Nenhum campeonato ainda"
-          description="Crie seu primeiro campeonato e convide seus amigos para competir."
-          action={{ label: '+ Criar campeonato', href: '/championships/new' }}
-        />
-      )}
+      {!isLoading &&
+        !isError &&
+        (!data || filteredChampionships.length === 0) && (
+          <EmptyState
+            icon={<Trophy size={28} />}
+            title={
+              selectedStatuses.length === 3
+                ? 'Nenhum campeonato ainda'
+                : 'Nenhum campeonato neste status'
+            }
+            description={
+              selectedStatuses.length === 3
+                ? 'Crie seu primeiro campeonato e convide seus amigos para competir.'
+                : 'Mude o filtro ou crie um novo campeonato.'
+            }
+            action={{ label: '+ Criar campeonato', href: '/championships/new' }}
+          />
+        )}
 
       {/* Grid */}
-      {!isLoading && data && data.data.length > 0 && (
+      {!isLoading && data && filteredChampionships.length > 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-          {data.data.map(championship => (
+          {filteredChampionships.map(championship => (
             <ChampionshipCard
               key={championship.id}
               championship={championship}
