@@ -23,6 +23,12 @@ export class PrismaRiotAccountRepository implements RiotAccountRepository {
     return this.prisma.riotAccount.findUnique({ where: { puuid } });
   }
 
+  findAllVerified(): Promise<RiotAccount[]> {
+    return this.prisma.riotAccount.findMany({
+      where: { verified: true, puuid: { not: null } }
+    });
+  }
+
   create(data: CreateRiotAccountData): Promise<RiotAccount> {
     return this.prisma.riotAccount.create({ data });
   }
