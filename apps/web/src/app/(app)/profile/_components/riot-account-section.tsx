@@ -283,16 +283,6 @@ export function RiotAccountSection() {
             </div>
           )}
 
-          <Separator />
-
-          {/* Update form */}
-          <UpdateRiotAccountForm
-            currentGameName={account.gameName}
-            currentTagLine={account.tagLine}
-          />
-
-          <Separator />
-
           {/* Actions */}
           <div className="flex flex-col gap-3">
             <Button
@@ -317,9 +307,7 @@ export function RiotAccountSection() {
               )}
               Sincronizar dados
             </Button>
-            <p className="text-xs text-muted-foreground -mt-1">
-              Atualiza nível e ícone do servidor Riot
-            </p>
+
             {/* 
             <AlertDialog>
               <AlertDialogTrigger asChild>
