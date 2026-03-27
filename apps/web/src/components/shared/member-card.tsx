@@ -30,11 +30,14 @@ interface MemberCardProps {
   rank: number;
   isOwner: boolean;
   isCurrentUser: boolean;
+  isFriend: boolean;
+  isRequestSent: boolean;
   championshipId: string;
   championshipStatus: ChampionshipStatus;
   onRemove: (memberId: string) => void;
   onViewScores: (memberId: string) => void;
   onLeave: (memberId: string) => void;
+  onAddFriend: (memberId: string) => void;
 }
 
 const rankStyles: Record<number, { text: string; border: string }> = {
@@ -60,10 +63,13 @@ export function MemberCard({
   rank,
   isOwner,
   isCurrentUser,
+  isFriend,
+  isRequestSent,
   championshipStatus,
   onRemove,
   onViewScores,
-  onLeave
+  onLeave,
+  onAddFriend
 }: MemberCardProps) {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [confirmAction, setConfirmAction] = useState<'remove' | 'leave' | null>(
@@ -124,6 +130,14 @@ export function MemberCard({
             <DropdownMenuItem onClick={() => onViewScores(member.id)}>
               Ver partidas
             </DropdownMenuItem>
+            {!isCurrentUser && !isFriend && !isRequestSent && (
+              <DropdownMenuItem onClick={() => onAddFriend(member.userId)}>
+                Adicionar amigo
+              </DropdownMenuItem>
+            )}
+            {!isCurrentUser && !isFriend && isRequestSent && (
+              <DropdownMenuItem disabled>Solicitação enviada</DropdownMenuItem>
+            )}
             {isOwner && !isCurrentUser && championshipStatus !== 'FINISHED' && (
               <DropdownMenuItem
                 className="text-destructive"

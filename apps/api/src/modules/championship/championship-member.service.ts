@@ -161,7 +161,7 @@ export class ChampionshipMemberService {
 
     if (championship.status === 'ACTIVE') {
       throw new ConflictException(
-        'Não é possível sair ou remover membros de um campeonato ativo'
+        'Não é possível sair ou remover membros de um campeonato em andamento'
       );
     }
 

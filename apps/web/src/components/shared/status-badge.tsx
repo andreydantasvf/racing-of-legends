@@ -13,7 +13,7 @@ const config: Record<
     className: 'bg-neutral/15 text-neutral border border-neutral/30'
   },
   ACTIVE: {
-    label: 'Ativo',
+    label: 'Em Andamento',
     className: 'bg-positive/15 text-positive border border-positive/30',
     dot: true
   },

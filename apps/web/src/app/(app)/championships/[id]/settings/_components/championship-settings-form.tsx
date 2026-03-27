@@ -145,7 +145,7 @@ export function ChampionshipSettingsForm({
         <div className="flex items-start gap-3 rounded-lg border border-amber-700/30 bg-amber-950/30 p-3">
           <AlertTriangle size={16} className="text-amber-500 mt-0.5 shrink-0" />
           <p className="text-sm text-amber-400">
-            Campeonato ativo. Apenas visualização permitida.
+            Campeonato Em Andamento. Apenas visualização permitida.
           </p>
         </div>
       )}
