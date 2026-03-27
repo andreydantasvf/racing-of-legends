@@ -117,7 +117,7 @@ model Championship {
   name           String
   ownerId        String
   owner          User                 @relation(fields: [ownerId], references: [id], onDelete: Cascade)
-  startDate      DateTime
+  startDate      DateTime?
   endDate        DateTime
   status         String               @default("DRAFT") // DRAFT, ACTIVE, FINISHED
   gameMode       String               @default("RANKED_SOLO_5x5")

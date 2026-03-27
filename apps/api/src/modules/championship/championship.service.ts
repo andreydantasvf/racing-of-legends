@@ -87,7 +87,6 @@ export class ChampionshipService {
 
     const championship = await this.championshipRepository.create({
       ...dto,
-      startDate: new Date(`${dto.startDate.slice(0, 10)}T00:00:00.000-03:00`),
       endDate: new Date(`${dto.endDate.slice(0, 10)}T23:59:59.999-03:00`),
       ownerId
     });
@@ -140,23 +139,6 @@ export class ChampionshipService {
     const championship = await this.assertOwner(id, userId);
     this.assertStatus(championship, 'DRAFT');
 
-    if (dto.startDate || dto.endDate) {
-      // Convert stored UTC dates back to BRT (UTC-3) for day comparison
-      const toBrtDateStr = (d: Date) =>
-        new Date(d.getTime() - 3 * 60 * 60 * 1000).toISOString().slice(0, 10);
-      const startStr = dto.startDate
-        ? dto.startDate.slice(0, 10)
-        : toBrtDateStr(championship.startDate);
-      const endStr = dto.endDate
-        ? dto.endDate.slice(0, 10)
-        : toBrtDateStr(championship.endDate);
-      if (endStr < startStr) {
-        throw new BadRequestException(
-          'endDate deve ser igual ou posterior a startDate'
-        );
-      }
-    }
-
     const updated = await this.championshipRepository.update(id, {
       ...(dto.name !== undefined ? { name: dto.name } : {}),
       ...(dto.gameMode !== undefined ? { gameMode: dto.gameMode } : {}),
@@ -171,13 +153,6 @@ export class ChampionshipService {
       ...(dto.lossPoints !== undefined ? { lossPoints: dto.lossPoints } : {}),
       ...(dto.csPerMinPoints !== undefined
         ? { csPerMinPoints: dto.csPerMinPoints }
-        : {}),
-      ...(dto.startDate
-        ? {
-            startDate: new Date(
-              `${dto.startDate.slice(0, 10)}T00:00:00.000-03:00`
-            )
-          }
         : {}),
       ...(dto.endDate
         ? {
@@ -206,7 +181,8 @@ export class ChampionshipService {
     }
 
     const updated = await this.championshipRepository.update(id, {
-      status: 'ACTIVE'
+      status: 'ACTIVE',
+      startDate: new Date()
     });
     return this.toResponseDto(updated);
   }

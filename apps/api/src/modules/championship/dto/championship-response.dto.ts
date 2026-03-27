@@ -11,8 +11,8 @@ export class ChampionshipResponseDto {
   @ApiProperty({ example: 'cm9abc123def456' })
   declare ownerId: string;
 
-  @ApiProperty({ example: '2025-06-01T00:00:00.000Z' })
-  declare startDate: Date;
+  @ApiProperty({ example: '2025-06-01T00:00:00.000Z', nullable: true })
+  declare startDate: Date | null;
 
   @ApiProperty({ example: '2025-06-30T23:59:59.000Z' })
   declare endDate: Date;
