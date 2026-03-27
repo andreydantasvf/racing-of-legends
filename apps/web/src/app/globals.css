@@ -123,6 +123,8 @@
   --border: var(--arena-border);
   --input: var(--arena-border);
   --ring: var(--hextech-blue);
+  --checkbox-bg: oklch(0.17 0.08 260); /* escuro para contraste no menu */
+  --checkbox-checked-bg: oklch(0.65 0.2 250); /* azul do site */
 
   /* Charts */
   --chart-1: var(--hextech-blue);
@@ -187,5 +189,52 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+
+  .checkbox-filter {
+    background: var(--checkbox-bg);
+    border: 1px solid var(--arena-border);
+    appearance: none;
+    border-radius: 0.25rem;
+    display: inline-block;
+    vertical-align: middle;
+    position: relative;
+  }
+
+  .checkbox-filter:checked {
+    background: var(--checkbox-checked-bg);
+    border-color: var(--checkbox-checked-bg);
+  }
+
+  .checkbox-filter:focus-visible {
+    box-shadow: 0 0 0 3px oklch(0.65 0.2 250 / 0.2);
+    outline: none;
+  }
+}
+
+@keyframes accordion-down {
+  from {
+    height: 0;
+  }
+  to {
+    height: var(--radix-accordion-content-height);
+  }
+}
+
+@keyframes accordion-up {
+  from {
+    height: var(--radix-accordion-content-height);
+  }
+  to {
+    height: 0;
+  }
+}
+
+@layer utilities {
+  .animate-accordion-down {
+    animation: accordion-down 0.2s ease-out;
+  }
+  .animate-accordion-up {
+    animation: accordion-up 0.2s ease-out;
   }
 }
