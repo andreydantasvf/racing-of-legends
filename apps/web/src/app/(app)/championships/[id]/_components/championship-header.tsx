@@ -169,11 +169,6 @@ export function ChampionshipHeader({
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter className="justify-between">
-                    <RefreshButton
-                      queryKeys={[championshipKeys.members(championship.id)]}
-                      size="sm"
-                    />
-
                     <div className="flex gap-2">
                       <AlertDialogCancel>Cancelar</AlertDialogCancel>
                       <AlertDialogAction onClick={handleActivate}>
