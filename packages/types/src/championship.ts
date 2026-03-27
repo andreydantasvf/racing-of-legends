@@ -12,7 +12,7 @@ export interface Championship {
   ownerId: string;
   status: ChampionshipStatus;
   gameMode: GameMode;
-  startDate: string;
+  startDate: string | null;
   endDate: string | null;
   killPoints: number;
   deathPoints: number;
