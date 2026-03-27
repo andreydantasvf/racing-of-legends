@@ -26,14 +26,17 @@ function profileIconUrl(profileIconId: number) {
 }
 
 function formatDateRange(c: Championship): string {
-  const start = format(parseLocalDate(c.startDate), "d 'de' MMM", {
+  const endFmt = c.endDate
+    ? format(parseLocalDate(c.endDate), "d 'de' MMM yyyy", { locale: ptBR })
+    : null;
+
+  if (!c.startDate) return endFmt ? `Encerra em ${endFmt}` : '';
+
+  const startFmt = format(parseLocalDate(c.startDate), "d 'de' MMM", {
     locale: ptBR
   });
-  if (!c.endDate) return `A partir de ${start}`;
-  const end = format(parseLocalDate(c.endDate), "d 'de' MMM yyyy", {
-    locale: ptBR
-  });
-  return `${start} — ${end}`;
+  if (!endFmt) return `A partir de ${startFmt}`;
+  return `${startFmt} — ${endFmt}`;
 }
 
 function InviterAvatar({ invite }: { invite: PendingInvite }) {

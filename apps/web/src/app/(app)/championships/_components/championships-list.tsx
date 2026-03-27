@@ -56,10 +56,15 @@ function StatusBadge({ status }: { status: ChampionshipStatus }) {
   );
 }
 
-function formatDateRange(start: string, end: string | null): string {
+function formatDateRange(start: string | null, end: string | null): string {
+  const endFmt = end
+    ? format(parseLocalDate(end), 'd MMM yyyy', { locale: ptBR })
+    : null;
+
+  if (!start) return endFmt ? `Encerra em ${endFmt}` : '';
+
   const startFmt = format(parseLocalDate(start), 'd MMM', { locale: ptBR });
-  if (!end) return `A partir de ${startFmt}`;
-  const endFmt = format(parseLocalDate(end), 'd MMM yyyy', { locale: ptBR });
+  if (!endFmt) return `A partir de ${startFmt}`;
   return `${startFmt} — ${endFmt}`;
 }
 

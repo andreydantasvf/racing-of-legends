@@ -108,7 +108,6 @@ export function ChampionshipSettingsForm({
     resolver: zodResolver(updateChampionshipSchema),
     defaultValues: {
       name: championship.name,
-      startDate: championship.startDate?.split('T')[0],
       endDate: championship.endDate?.split('T')[0] ?? undefined,
       killPoints: championship.killPoints,
       deathPoints: championship.deathPoints,
@@ -124,9 +123,6 @@ export function ChampionshipSettingsForm({
     update(
       {
         ...data,
-        ...(data.startDate
-          ? { startDate: `${data.startDate}T00:00:00.000Z` }
-          : {}),
         ...(data.endDate ? { endDate: `${data.endDate}T23:59:59.999Z` } : {})
       },
       {
@@ -173,21 +169,28 @@ export function ChampionshipSettingsForm({
       </div>
 
       {/* Dates */}
-      <div className="flex flex-col gap-1.5">
-        <Label>Período</Label>
-        <div className="flex items-center gap-3">
-          <input
-            type="date"
-            {...register('startDate')}
-            disabled={readOnly}
-            className="flex-1 rounded-lg border border-arena-border bg-arena-surface px-3 py-2 text-sm outline-none focus:border-hextech-blue/50 transition-colors disabled:opacity-50"
-          />
-          <span className="text-muted-foreground text-sm shrink-0">—</span>
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-1.5">
+          <Label>Início</Label>
+          <div className="rounded-lg border border-arena-border bg-arena-surface px-3 py-2 text-sm text-muted-foreground">
+            {championship.startDate
+              ? new Date(championship.startDate).toLocaleDateString('pt-BR', {
+                  day: '2-digit',
+                  month: '2-digit',
+                  year: 'numeric',
+                  hour: '2-digit',
+                  minute: '2-digit'
+                })
+              : 'Registrado ao ativar o campeonato'}
+          </div>
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label>Encerramento</Label>
           <input
             type="date"
             {...register('endDate')}
             disabled={readOnly}
-            className="flex-1 rounded-lg border border-arena-border bg-arena-surface px-3 py-2 text-sm outline-none focus:border-hextech-blue/50 transition-colors disabled:opacity-50"
+            className="w-full rounded-lg border border-arena-border bg-arena-surface px-3 py-2 text-sm outline-none focus:border-hextech-blue/50 transition-colors disabled:opacity-50"
           />
         </div>
       </div>

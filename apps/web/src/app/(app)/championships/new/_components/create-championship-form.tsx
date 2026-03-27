@@ -124,16 +124,14 @@ export function CreateChampionshipForm() {
     assistPoints,
     winPoints,
     lossPoints,
-    csPerMinPoints,
-    startDate
+    csPerMinPoints
   ] = watch([
     'killPoints',
     'deathPoints',
     'assistPoints',
     'winPoints',
     'lossPoints',
-    'csPerMinPoints',
-    'startDate'
+    'csPerMinPoints'
   ]);
 
   const previewPoints = useMemo(
@@ -159,7 +157,6 @@ export function CreateChampionshipForm() {
     createChampionship(
       {
         ...data,
-        startDate: `${data.startDate}T00:00:00.000Z`,
         endDate: `${data.endDate}T23:59:59.999Z`
       },
       {
@@ -234,39 +231,21 @@ export function CreateChampionshipForm() {
 
       {/* Dates */}
       <div className="flex flex-col gap-1.5">
-        <Label>Período</Label>
-        <div className="flex items-center gap-3">
-          <div className="flex-1 flex flex-col gap-1">
-            <input
-              type="date"
-              {...register('startDate')}
-              className={`w-full rounded-lg border border-arena-border bg-arena-surface px-3 py-2 text-sm outline-none focus:border-hextech-blue/50 transition-colors ${
-                errors.startDate ? 'border-destructive' : ''
-              }`}
-            />
-            {errors.startDate && (
-              <p className="text-xs text-destructive">
-                {errors.startDate.message}
-              </p>
-            )}
-          </div>
-          <span className="text-muted-foreground text-sm shrink-0">—</span>
-          <div className="flex-1 flex flex-col gap-1">
-            <input
-              type="date"
-              {...register('endDate')}
-              min={startDate}
-              className={`w-full rounded-lg border border-arena-border bg-arena-surface px-3 py-2 text-sm outline-none focus:border-hextech-blue/50 transition-colors ${
-                errors.endDate ? 'border-destructive' : ''
-              }`}
-            />
-            {errors.endDate && (
-              <p className="text-xs text-destructive">
-                {errors.endDate.message}
-              </p>
-            )}
-          </div>
-        </div>
+        <Label>Data de encerramento</Label>
+        <input
+          type="date"
+          {...register('endDate')}
+          className={`w-full rounded-lg border border-arena-border bg-arena-surface px-3 py-2 text-sm outline-none focus:border-hextech-blue/50 transition-colors ${
+            errors.endDate ? 'border-destructive' : ''
+          }`}
+        />
+        {errors.endDate && (
+          <p className="text-xs text-destructive">{errors.endDate.message}</p>
+        )}
+        <p className="text-xs text-muted-foreground">
+          A data de início é registrada automaticamente quando o campeonato for
+          ativado.
+        </p>
       </div>
 
       <SectionDivider label="Pontuação" />
