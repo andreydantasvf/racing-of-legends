@@ -87,7 +87,7 @@ export class ChampionshipService {
 
     const championship = await this.championshipRepository.create({
       ...dto,
-      endDate: new Date(`${dto.endDate.slice(0, 10)}T23:59:59.999-03:00`),
+      endDate: new Date(dto.endDate),
       ownerId
     });
 
@@ -154,11 +154,7 @@ export class ChampionshipService {
       ...(dto.csPerMinPoints !== undefined
         ? { csPerMinPoints: dto.csPerMinPoints }
         : {}),
-      ...(dto.endDate
-        ? {
-            endDate: new Date(`${dto.endDate.slice(0, 10)}T23:59:59.999-03:00`)
-          }
-        : {})
+      ...(dto.endDate ? { endDate: new Date(dto.endDate) } : {})
     });
     return this.toResponseDto(updated);
   }

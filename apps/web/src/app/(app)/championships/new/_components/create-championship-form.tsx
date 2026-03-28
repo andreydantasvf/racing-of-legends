@@ -6,6 +6,7 @@ import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
 import { Loader2, Star, SlidersHorizontal } from 'lucide-react';
+import { DatePicker } from '@/components/shared/date-picker';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -163,10 +164,12 @@ export function CreateChampionshipForm() {
 
   function onSubmit(data: CreateChampionshipInput) {
     setApiError(null);
+    const [y, m, d] = data.endDate.split('-').map(Number);
+    const endOfDay = new Date(y!, m! - 1, d, 23, 59, 59, 999).toISOString();
     createChampionship(
       {
         ...data,
-        endDate: `${data.endDate}T23:59:59.999Z`
+        endDate: endOfDay
       },
       {
         onSuccess: created => {
@@ -241,12 +244,18 @@ export function CreateChampionshipForm() {
       {/* End Date */}
       <div className="flex flex-col gap-1.5">
         <Label>Data de encerramento</Label>
-        <input
-          type="date"
-          {...register('endDate')}
-          className={`w-full rounded-lg border border-arena-border bg-arena-surface px-3 py-2 text-sm outline-none focus:border-hextech-blue/50 transition-colors ${
-            errors.endDate ? 'border-destructive' : ''
-          }`}
+        <Controller
+          name="endDate"
+          control={control}
+          render={({ field }) => (
+            <DatePicker
+              value={field.value}
+              onChange={field.onChange}
+              disablePast
+              placeholder="Selecionar data de encerramento"
+              className={errors.endDate ? 'border-destructive' : ''}
+            />
+          )}
         />
         {errors.endDate && (
           <p className="text-xs text-destructive">{errors.endDate.message}</p>
