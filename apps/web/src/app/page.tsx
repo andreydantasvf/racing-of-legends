@@ -115,7 +115,7 @@ export default function LandingPage() {
 
           <div className="relative w-full max-w-5xl rounded-2xl overflow-hidden mb-16">
             <video
-              src="/hero.mov"
+              src="/hero.mp4"
               autoPlay
               muted
               loop
