@@ -620,12 +620,21 @@ export default function LandingPage() {
       {/*  CTA FINAL                                            */}
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
       <section className="py-32 px-6 relative overflow-hidden" id="comecar">
-        {/* CTA background image */}
+        {/* CTA background image — desktop */}
         <Image
           src="/cta-background.jpeg"
           alt=""
           fill
-          className="object-contain object-center"
+          className="hidden md:block object-contain object-center"
+          sizes="100vw"
+          aria-hidden
+        />
+        {/* CTA background image — mobile */}
+        <Image
+          src="/cta-background-mobile.jpeg"
+          alt=""
+          fill
+          className="block md:hidden object-cover object-center"
           sizes="100vw"
           aria-hidden
         />
