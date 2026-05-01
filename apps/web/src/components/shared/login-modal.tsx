@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { X } from 'lucide-react';
 import { authClient } from '@/lib/auth-client';
 import { useSession } from '@/hooks/use-session';
-import { Dialog, DialogOverlay, DialogPortal } from '@/components/ui/dialog';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
 
 function GoogleIcon() {
   return (
@@ -93,145 +93,138 @@ export function LoginModal() {
 
   return (
     <Dialog open={isOpen} onOpenChange={open => !open && handleClose()}>
-      <DialogPortal>
-        <DialogOverlay />
+      <DialogContent
+        showCloseButton={false}
+        className="sm:max-w-sm p-0 gap-0 overflow-hidden rounded-2xl"
+        style={{
+          background: 'oklch(0.18 0.02 260 / 0.92)',
+          backdropFilter: 'blur(20px)',
+          WebkitBackdropFilter: 'blur(20px)',
+          border: '1px solid var(--arena-border)',
+          boxShadow:
+            '0 0 0 1px oklch(0.65 0.2 250 / 0.1), 0 0 48px oklch(0.65 0.2 250 / 0.08), 0 24px 64px oklch(0.08 0.02 260 / 0.75)'
+        }}
+      >
+        {/* Gradient top bar */}
         <div
-          className="fixed top-[50%] left-[50%] z-50 w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] sm:max-w-sm overflow-hidden rounded-2xl outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
-          data-state={isOpen ? 'open' : 'closed'}
+          className="h-1 w-full flex-shrink-0"
           style={{
-            background: 'oklch(0.18 0.02 260 / 0.92)',
-            backdropFilter: 'blur(20px)',
-            WebkitBackdropFilter: 'blur(20px)',
-            border: '1px solid var(--arena-border)',
-            boxShadow:
-              '0 0 0 1px oklch(0.65 0.2 250 / 0.1), 0 0 48px oklch(0.65 0.2 250 / 0.08), 0 24px 64px oklch(0.08 0.02 260 / 0.75)'
+            background:
+              'linear-gradient(90deg, var(--hextech-blue-dark), var(--hextech-blue), var(--hextech-gold), var(--hextech-blue))'
           }}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Entrar no Racing of Legends"
+        />
+
+        {/* Close button */}
+        <button
+          onClick={handleClose}
+          className="absolute top-4 right-4 w-8 h-8 rounded-lg flex items-center justify-center transition-all duration-200 cursor-pointer"
+          style={{
+            color: 'var(--muted-foreground)',
+            background: 'oklch(0.22 0.03 260 / 0)'
+          }}
+          onMouseEnter={e => {
+            (e.currentTarget as HTMLElement).style.background =
+              'oklch(0.22 0.03 260)';
+            (e.currentTarget as HTMLElement).style.color = 'var(--foreground)';
+          }}
+          onMouseLeave={e => {
+            (e.currentTarget as HTMLElement).style.background =
+              'oklch(0.22 0.03 260 / 0)';
+            (e.currentTarget as HTMLElement).style.color =
+              'var(--muted-foreground)';
+          }}
+          aria-label="Fechar"
         >
-          {/* Gradient top bar */}
-          <div
-            className="h-1 w-full flex-shrink-0"
-            style={{
-              background:
-                'linear-gradient(90deg, var(--hextech-blue-dark), var(--hextech-blue), var(--hextech-gold), var(--hextech-blue))'
-            }}
-          />
+          <X size={16} />
+        </button>
 
-          {/* Close button */}
-          <button
-            onClick={handleClose}
-            className="absolute top-4 right-4 w-8 h-8 rounded-lg flex items-center justify-center transition-all duration-200 cursor-pointer"
-            style={{
-              color: 'var(--muted-foreground)',
-              background: 'oklch(0.22 0.03 260 / 0)'
-            }}
-            onMouseEnter={e => {
-              (e.currentTarget as HTMLElement).style.background =
-                'oklch(0.22 0.03 260)';
-              (e.currentTarget as HTMLElement).style.color =
-                'var(--foreground)';
-            }}
-            onMouseLeave={e => {
-              (e.currentTarget as HTMLElement).style.background =
-                'oklch(0.22 0.03 260 / 0)';
-              (e.currentTarget as HTMLElement).style.color =
-                'var(--muted-foreground)';
-            }}
-            aria-label="Fechar"
-          >
-            <X size={16} />
-          </button>
-
-          {/* Content */}
-          <div className="p-8 flex flex-col gap-8">
-            {/* Logo */}
-            <div className="flex flex-col items-center gap-3">
-              <Image
-                src="/logo.png"
-                alt="Racing of Legends"
-                width={165}
-                height={73}
-                priority
-                className="object-contain"
-              />
-              <p
-                className="text-sm"
-                style={{
-                  color: 'var(--muted-foreground)',
-                  fontFamily: 'var(--font-heading)'
-                }}
-              >
-                Seu torneio de LoL entre amigos
-              </p>
-            </div>
-
-            {/* Divider */}
-            <div className="flex items-center gap-3">
-              <div
-                className="flex-1 h-px"
-                style={{ background: 'var(--arena-border)' }}
-              />
-              <span
-                className="text-xs uppercase tracking-widest"
-                style={{ color: 'oklch(0.6 0.02 250 / 0.6)' }}
-              >
-                Entrar com
-              </span>
-              <div
-                className="flex-1 h-px"
-                style={{ background: 'var(--arena-border)' }}
-              />
-            </div>
-
-            {/* OAuth buttons */}
-            <div className="flex flex-col gap-3">
-              <button
-                onClick={() => signIn('google')}
-                disabled={loadingProvider !== null}
-                className="flex items-center justify-center gap-3 w-full h-11 px-4 rounded-xl font-medium text-sm transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer bg-white text-zinc-900 hover:bg-zinc-100 active:scale-[0.98]"
-              >
-                {loadingProvider === 'google' ? (
-                  <Spinner className="border-zinc-400 border-t-zinc-600" />
-                ) : (
-                  <GoogleIcon />
-                )}
-                Entrar com Google
-              </button>
-
-              <button
-                onClick={() => signIn('discord')}
-                disabled={loadingProvider !== null}
-                className="flex items-center justify-center gap-3 w-full h-11 px-4 rounded-xl font-medium text-sm text-white transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer active:scale-[0.98]"
-                style={{ background: '#5865F2' }}
-                onMouseEnter={e => {
-                  (e.currentTarget as HTMLButtonElement).style.background =
-                    '#4752c4';
-                }}
-                onMouseLeave={e => {
-                  (e.currentTarget as HTMLButtonElement).style.background =
-                    '#5865F2';
-                }}
-              >
-                {loadingProvider === 'discord' ? (
-                  <Spinner className="border-white/30 border-t-white" />
-                ) : (
-                  <DiscordIcon />
-                )}
-                Entrar com Discord
-              </button>
-            </div>
-
+        {/* Content */}
+        <div className="p-8 flex flex-col gap-8">
+          {/* Logo */}
+          <div className="flex flex-col items-center gap-3">
+            <Image
+              src="/logo.png"
+              alt="Racing of Legends"
+              width={165}
+              height={73}
+              priority
+              className="object-contain"
+            />
             <p
-              className="text-center text-xs"
-              style={{ color: 'oklch(0.6 0.02 250 / 0.5)' }}
+              className="text-sm"
+              style={{
+                color: 'var(--muted-foreground)',
+                fontFamily: 'var(--font-heading)'
+              }}
             >
-              Ao entrar, você concorda com os termos de uso
+              Seu torneio de LoL entre amigos
             </p>
           </div>
+
+          {/* Divider */}
+          <div className="flex items-center gap-3">
+            <div
+              className="flex-1 h-px"
+              style={{ background: 'var(--arena-border)' }}
+            />
+            <span
+              className="text-xs uppercase tracking-widest"
+              style={{ color: 'oklch(0.6 0.02 250 / 0.6)' }}
+            >
+              Entrar com
+            </span>
+            <div
+              className="flex-1 h-px"
+              style={{ background: 'var(--arena-border)' }}
+            />
+          </div>
+
+          {/* OAuth buttons */}
+          <div className="flex flex-col gap-3">
+            <button
+              onClick={() => signIn('google')}
+              disabled={loadingProvider !== null}
+              className="flex items-center justify-center gap-3 w-full h-11 px-4 rounded-xl font-medium text-sm transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer bg-white text-zinc-900 hover:bg-zinc-100 active:scale-[0.98]"
+            >
+              {loadingProvider === 'google' ? (
+                <Spinner className="border-zinc-400 border-t-zinc-600" />
+              ) : (
+                <GoogleIcon />
+              )}
+              Entrar com Google
+            </button>
+
+            <button
+              onClick={() => signIn('discord')}
+              disabled={loadingProvider !== null}
+              className="flex items-center justify-center gap-3 w-full h-11 px-4 rounded-xl font-medium text-sm text-white transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer active:scale-[0.98]"
+              style={{ background: '#5865F2' }}
+              onMouseEnter={e => {
+                (e.currentTarget as HTMLButtonElement).style.background =
+                  '#4752c4';
+              }}
+              onMouseLeave={e => {
+                (e.currentTarget as HTMLButtonElement).style.background =
+                  '#5865F2';
+              }}
+            >
+              {loadingProvider === 'discord' ? (
+                <Spinner className="border-white/30 border-t-white" />
+              ) : (
+                <DiscordIcon />
+              )}
+              Entrar com Discord
+            </button>
+          </div>
+
+          <p
+            className="text-center text-xs"
+            style={{ color: 'oklch(0.6 0.02 250 / 0.5)' }}
+          >
+            Ao entrar, você concorda com os termos de uso
+          </p>
         </div>
-      </DialogPortal>
+      </DialogContent>
     </Dialog>
   );
 }
