@@ -1,16 +1,7 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import {
-  Trophy,
-  Users,
-  Swords,
-  BarChart3,
-  Zap,
-  Shield,
-  Target,
-  TrendingUp
-} from 'lucide-react';
+import { Trophy, Swords, BarChart3, Zap, Target } from 'lucide-react';
 import LandingNav from './_components/landing-nav';
 import SessionRedirect from './_components/session-redirect';
 
@@ -136,90 +127,16 @@ export default function LandingPage() {
             </a>
           </div>
 
-          {/*
-           * ══════════════════════════════════════════════════════════════
-           * ESPAÇO PARA IMAGEM / VÍDEO HERO — Gerada por IA
-           *
-           * DESCRIÇÃO PARA IA GERADORA DE IMAGEM:
-           * Estilo: Cinemático 3D render, aspect ratio 16:9, ultra HD.
-           * Cor dominante: azul hextech (#0BC4E9) sobre fundo preto (#0A0E1A).
-           * Cena: Arena futurista circular flutuando sobre nuvens de energia,
-           * estilo art deco geométrico do universo Hextech de Runeterra.
-           * Centro: troféu dourado com cristal hextech azul brilhante —
-           * raios de energia irradiando em linhas geométricas ao redor.
-           * Quatro silhuetas de campeões do LoL em posições épicas nas bordas.
-           * Chão com padrões hexagonais e glow neon azul e dourado.
-           * Partículas de luz flutuando. Sem texto. Sem HUDs de jogo.
-           * Ambiance: épico, majestuoso, competitivo.
-           * ══════════════════════════════════════════════════════════════
-           */}
-          <div
-            className="relative w-full max-w-5xl rounded-2xl overflow-hidden mb-16"
-            style={{
-              aspectRatio: '16/9',
-              background: 'oklch(0.15 0.025 260)',
-              border: '1px dashed oklch(0.78 0.16 85 / 0.3)'
-            }}
-          >
-            {/* Corner frame decorations */}
-            {(['tl', 'tr', 'bl', 'br'] as const).map(corner => (
-              <div
-                key={corner}
-                className="absolute w-8 h-8"
-                style={{
-                  top: corner.startsWith('t') ? 12 : 'auto',
-                  bottom: corner.startsWith('b') ? 12 : 'auto',
-                  left: corner.endsWith('l') ? 12 : 'auto',
-                  right: corner.endsWith('r') ? 12 : 'auto',
-                  borderTop: corner.startsWith('t')
-                    ? '2px solid var(--hextech-gold)'
-                    : 'none',
-                  borderBottom: corner.startsWith('b')
-                    ? '2px solid var(--hextech-gold)'
-                    : 'none',
-                  borderLeft: corner.endsWith('l')
-                    ? '2px solid var(--hextech-gold)'
-                    : 'none',
-                  borderRight: corner.endsWith('r')
-                    ? '2px solid var(--hextech-gold)'
-                    : 'none',
-                  opacity: 0.5
-                }}
-              />
-            ))}
-            {/* Placeholder label */}
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-4">
-              <div
-                className="w-16 h-16 rounded-2xl flex items-center justify-center"
-                style={{
-                  background: 'oklch(0.65 0.2 250 / 0.12)',
-                  border: '1px solid oklch(0.65 0.2 250 / 0.3)'
-                }}
-              >
-                <Trophy
-                  className="w-8 h-8"
-                  style={{ color: 'var(--hextech-gold)' }}
-                />
-              </div>
-              <div className="text-center px-8 max-w-lg">
-                <p
-                  className="text-xs font-semibold tracking-widest uppercase mb-2"
-                  style={{
-                    color: 'var(--hextech-gold)',
-                    fontFamily: 'var(--font-heading)'
-                  }}
-                >
-                  Imagem / Vídeo Hero
-                </p>
-                <p
-                  className="text-sm"
-                  style={{ color: 'var(--muted-foreground)' }}
-                >
-                  Arena épica Hextech com troféu dourado, quatro campeões em
-                  posições épicas e padrões hexagonais com glow azul e dourado
-                </p>
-              </div>
-            </div>
+          <div className="relative w-full max-w-5xl rounded-2xl overflow-hidden mb-16">
+            <video
+              src="/hero.mov"
+              autoPlay
+              muted
+              loop
+              playsInline
+              className="w-full rounded-2xl block"
+              style={{ aspectRatio: '16/9' }}
+            />
           </div>
 
           {/* Stats row */}
@@ -288,46 +205,21 @@ export default function LandingPage() {
             </h2>
           </div>
 
-          {/*
-           * ESPAÇO PARA IMAGEM — Seção Features
-           *
-           * DESCRIÇÃO PARA IA GERADORA:
-           * UI mockup isométrico 3D. Três telas flutuando em perspectiva:
-           * (1) leaderboard com pódio dourado/prateado/bronze e avatares de campeões;
-           * (2) formulário de criação de campeonato com campos brilhando em azul hextech;
-           * (3) card de estatísticas com números grandes de kills/assists/CS.
-           * Fundo escuro com grid de pontos luminosos. Paleta: preto, azul hextech, dourado.
-           */}
           <div
-            className="relative w-full max-w-3xl mx-auto rounded-2xl overflow-hidden mb-16"
+            className="relative w-full max-w-4xl mx-auto rounded-2xl overflow-hidden mb-16"
             style={{
-              aspectRatio: '16/7',
-              background: 'oklch(0.15 0.025 260)',
-              border: '1px dashed oklch(0.65 0.2 250 / 0.25)'
+              border: '1px solid oklch(0.65 0.2 250 / 0.2)',
+              boxShadow: '0 0 60px oklch(0.65 0.2 250 / 0.08)'
             }}
           >
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
-              <BarChart3
-                className="w-8 h-8"
-                style={{ color: 'var(--hextech-blue-light)', opacity: 0.6 }}
-              />
-              <p
-                className="text-xs font-semibold tracking-widest uppercase"
-                style={{
-                  color: 'var(--hextech-blue-light)',
-                  fontFamily: 'var(--font-heading)'
-                }}
-              >
-                Imagem — Mockup das Funcionalidades
-              </p>
-              <p
-                className="text-xs text-center max-w-md px-6"
-                style={{ color: 'var(--muted-foreground)' }}
-              >
-                UI mockup isométrico com leaderboard, formulário de campeonato e
-                card de estatísticas
-              </p>
-            </div>
+            <Image
+              src="/mockup.png"
+              alt="Mockup das funcionalidades — leaderboard, campeonato e estatísticas"
+              width={1600}
+              height={700}
+              className="w-full h-auto block"
+              priority
+            />
           </div>
 
           {/* Features grid */}
@@ -434,32 +326,32 @@ export default function LandingPage() {
             {[
               {
                 step: '01',
-                icon: Shield,
                 title: 'Conecte sua conta Riot',
                 description:
                   'Vincule seu Invocador ao Racing of Legends. O processo de verificação por ícone de perfil garante que cada conta é autêntica.',
-                imageDesc:
-                  'Ícone de perfil de Invocador estilo LoL com anel de verificação verde brilhante. Fundo escuro com hexágonos sutis. Minimalista, icônico.'
+                image: '/step1.png',
+                imageAlt:
+                  'Verificação de conta Riot — ícone de Invocador com anel de confirmação'
               },
               {
                 step: '02',
-                icon: Users,
                 title: 'Adicione seus amigos',
                 description:
                   'Envie convites para seus companheiros de jogo. Apenas amigos com conta verificada podem participar dos campeonatos.',
-                imageDesc:
-                  'Dois ícones de Invocador conectados por linha de energia azul hextech pulsante. Terceiro ícone ao fundo sendo adicionado. Estilo flat 3D.'
+                image: '/step2.png',
+                imageAlt:
+                  'Adicionar amigos — Invocadores conectados por linha de energia hextech'
               },
               {
                 step: '03',
-                icon: TrendingUp,
                 title: 'Crie seu campeonato',
                 description:
                   'Configure regras de pontuação, defina o período e ative o campeonato. O leaderboard é atualizado automaticamente a cada partida.',
-                imageDesc:
-                  'Troféu de campeonato dourado com raios de luz saindo do cristal central. Partículas douradas e azuis flutuando ao redor. Épico, celebratório.'
+                image: '/step3.png',
+                imageAlt:
+                  'Criar campeonato — troféu dourado com cristal hextech brilhante'
               }
-            ].map(({ step, icon: Icon, title, description, imageDesc }) => (
+            ].map(({ step, title, description, image, imageAlt }) => (
               <div key={step} className="flex flex-col">
                 {/* Step number */}
                 <div
@@ -473,38 +365,21 @@ export default function LandingPage() {
                   {step}
                 </div>
 
-                {/*
-                 * ESPAÇO PARA IMAGEM — Passo {step}
-                 * DESCRIÇÃO: {imageDesc}
-                 */}
                 <div
                   className="relative w-full rounded-xl mb-6 overflow-hidden"
                   style={{
                     aspectRatio: '4/3',
-                    background: 'var(--arena-bg)',
-                    border: '1px dashed oklch(0.78 0.16 85 / 0.2)'
+                    border: '1px solid oklch(0.78 0.16 85 / 0.15)',
+                    boxShadow: '0 0 30px oklch(0.65 0.2 250 / 0.06)'
                   }}
                 >
-                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4">
-                    <div
-                      className="w-10 h-10 rounded-lg flex items-center justify-center"
-                      style={{
-                        background: 'oklch(0.65 0.2 250 / 0.1)',
-                        border: '1px solid oklch(0.65 0.2 250 / 0.25)'
-                      }}
-                    >
-                      <Icon
-                        className="w-5 h-5"
-                        style={{ color: 'var(--hextech-blue-light)' }}
-                      />
-                    </div>
-                    <p
-                      className="text-xs text-center leading-relaxed"
-                      style={{ color: 'var(--muted-foreground)' }}
-                    >
-                      {imageDesc}
-                    </p>
-                  </div>
+                  <Image
+                    src={image}
+                    alt={imageAlt}
+                    fill
+                    className="object-cover"
+                    sizes="(max-width: 768px) 100vw, 33vw"
+                  />
                 </div>
 
                 {/* Step text */}
@@ -759,31 +634,33 @@ export default function LandingPage() {
       {/*  CTA FINAL                                            */}
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
       <section className="py-32 px-6 relative overflow-hidden" id="comecar">
-        {/*
-         * ESPAÇO PARA IMAGEM DE FUNDO — Seção CTA
-         *
-         * DESCRIÇÃO PARA IA GERADORA:
-         * Vista aérea do Summoner's Rift transformado em arena de campeonato
-         * com arquibancadas lotadas de torcedores pixelados ao redor.
-         * No centro, placar holográfico enorme. Raios de luz subindo do centro da arena.
-         * Tom cinematográfico, ângulo dramático de câmera de cima (top-down a 30°).
-         * Paleta: verde/roxo profundo do Rift com overlays de azul hextech e dourado.
-         * Usar como imagem de fundo com gradient overlay para legibilidade do texto.
-         */}
+        {/* CTA background image */}
+        <Image
+          src="/cta-background.jpeg"
+          alt=""
+          fill
+          className="object-contain object-center"
+          sizes="100vw"
+          aria-hidden
+        />
 
-        {/* Ambient gradient layers */}
+        {/* Dark overlay + gradient layers for legibility */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{ background: 'oklch(0.13 0.02 260 / 0.72)' }}
+        />
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
             background:
-              'radial-gradient(ellipse 80% 70% at 50% 50%, oklch(0.35 0.15 250 / 0.25) 0%, oklch(0.13 0.02 260) 70%)'
+              'radial-gradient(ellipse 80% 70% at 50% 50%, oklch(0.35 0.15 250 / 0.22) 0%, transparent 70%)'
           }}
         />
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
             background:
-              'radial-gradient(ellipse 50% 40% at 50% 80%, oklch(0.55 0.14 85 / 0.15) 0%, transparent 70%)'
+              'radial-gradient(ellipse 50% 40% at 50% 85%, oklch(0.55 0.14 85 / 0.12) 0%, transparent 70%)'
           }}
         />
 
