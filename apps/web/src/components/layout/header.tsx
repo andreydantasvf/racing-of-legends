@@ -45,7 +45,7 @@ export function Header({ user }: { user: HeaderUser }) {
 
   async function handleSignOut() {
     await authClient.signOut({
-      fetchOptions: { onSuccess: () => router.push('/login') }
+      fetchOptions: { onSuccess: () => router.push('/') }
     });
   }
 

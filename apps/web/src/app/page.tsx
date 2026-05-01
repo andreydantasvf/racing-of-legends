@@ -3,15 +3,15 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Trophy, Swords, BarChart3, Zap, Target } from 'lucide-react';
 import LandingNav from './_components/landing-nav';
-import SessionRedirect from './_components/session-redirect';
+import { LoginModal } from '@/components/shared/login-modal';
 
 export default function LandingPage() {
   return (
     <div className="min-h-screen bg-background text-foreground overflow-x-hidden">
-      <Suspense>
-        <SessionRedirect />
-      </Suspense>
       <LandingNav />
+      <Suspense>
+        <LoginModal />
+      </Suspense>
 
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
       {/*  HERO                                                  */}
@@ -46,21 +46,7 @@ export default function LandingPage() {
         </div>
 
         {/* Hero content */}
-        <div className="relative z-10 flex flex-col items-center justify-center flex-1 px-6 py-20 text-center">
-          {/* Eyebrow pill */}
-          <div
-            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold tracking-widest uppercase mb-10"
-            style={{
-              background: 'oklch(0.65 0.2 250 / 0.1)',
-              border: '1px solid oklch(0.65 0.2 250 / 0.3)',
-              color: 'var(--hextech-blue-light)',
-              fontFamily: 'var(--font-heading)'
-            }}
-          >
-            <Zap className="w-3 h-3 flex-shrink-0" />
-            League of Legends × Amigos
-          </div>
-
+        <div className="relative z-10 flex flex-col items-center justify-center flex-1 px-6 py-22 text-center">
           {/* Main headline */}
           <h1
             className="text-5xl sm:text-6xl lg:text-7xl xl:text-[88px] font-black leading-[0.92] tracking-tight mb-8 max-w-5xl"
@@ -101,7 +87,7 @@ export default function LandingPage() {
           {/* CTAs */}
           <div className="flex flex-col sm:flex-row gap-4 justify-center mb-16">
             <Link
-              href="/login"
+              href="/?login=1"
               className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl text-base font-bold tracking-wide transition-all duration-200 hover:scale-105 active:scale-95"
               style={{
                 background: 'var(--hextech-blue)',
@@ -707,7 +693,7 @@ export default function LandingPage() {
           </p>
 
           <Link
-            href="/login"
+            href="/?login=1"
             className="inline-flex items-center gap-3 px-10 py-5 rounded-xl text-lg font-bold tracking-wide transition-all duration-200 hover:scale-105 active:scale-95"
             style={{
               background: 'var(--hextech-gold)',

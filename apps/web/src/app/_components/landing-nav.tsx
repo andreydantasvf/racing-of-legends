@@ -3,9 +3,11 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useSession } from '@/hooks/use-session';
 
 export default function LandingNav() {
   const [scrolled, setScrolled] = useState(false);
+  const { data: session, isPending } = useSession();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 60);
@@ -36,18 +38,39 @@ export default function LandingNav() {
             height={128}
           />
         </div>
-        <Link
-          href="/login"
-          className="px-5 py-2 rounded-lg text-sm font-semibold transition-all duration-200 hover:scale-105 active:scale-95"
-          style={{
-            background: 'var(--hextech-blue)',
-            color: 'oklch(0.98 0 0)',
-            fontFamily: 'var(--font-heading)',
-            boxShadow: '0 0 16px oklch(0.65 0.2 250 / 0.35)'
-          }}
-        >
-          Entrar →
-        </Link>
+
+        {isPending ? (
+          <div
+            className="px-5 py-2 rounded-lg w-32 h-9 opacity-0"
+            aria-hidden="true"
+          />
+        ) : session ? (
+          <Link
+            href="/championships"
+            className="px-5 py-2 rounded-lg text-sm font-semibold transition-all duration-200 hover:scale-105 active:scale-95"
+            style={{
+              background: 'var(--hextech-blue)',
+              color: 'oklch(0.98 0 0)',
+              fontFamily: 'var(--font-heading)',
+              boxShadow: '0 0 16px oklch(0.65 0.2 250 / 0.35)'
+            }}
+          >
+            Meus Campeonatos
+          </Link>
+        ) : (
+          <Link
+            href="/?login=1"
+            className="px-5 py-2 rounded-lg text-sm font-semibold transition-all duration-200 hover:scale-105 active:scale-95"
+            style={{
+              background: 'var(--hextech-blue)',
+              color: 'oklch(0.98 0 0)',
+              fontFamily: 'var(--font-heading)',
+              boxShadow: '0 0 16px oklch(0.65 0.2 250 / 0.35)'
+            }}
+          >
+            Entrar →
+          </Link>
+        )}
       </div>
     </header>
   );

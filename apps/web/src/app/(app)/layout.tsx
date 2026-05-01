@@ -13,7 +13,7 @@ export default async function AppLayout({
   const session = await getSession();
 
   if (!session) {
-    redirect('/login');
+    redirect('/?login=1');
   }
 
   const user = {
