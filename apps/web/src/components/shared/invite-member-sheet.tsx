@@ -83,7 +83,10 @@ export function InviteMemberSheet() {
               {eligibleFriends.map(({ friendship, friend }) => {
                 const isLoading = loadingMap[friend.id];
                 return (
-                  <div key={friendship.id} className="flex items-center gap-3 py-2">
+                  <div
+                    key={friendship.id}
+                    className="flex items-center gap-3 py-2"
+                  >
                     <UserAvatar user={friend} size="md" />
                     <span className="flex-1 text-sm font-medium truncate">
                       {friend.name}

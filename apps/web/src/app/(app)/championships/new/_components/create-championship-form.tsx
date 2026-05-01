@@ -5,7 +5,8 @@ import { useRouter } from 'next/navigation';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Star, SlidersHorizontal } from 'lucide-react';
+import { DatePicker } from '@/components/shared/date-picker';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -15,6 +16,17 @@ import {
   createChampionshipSchema,
   type CreateChampionshipInput
 } from '@/lib/validations/championship.schema';
+
+const RECOMMENDED_SCORING = {
+  killPoints: 2,
+  deathPoints: -1,
+  assistPoints: 1.5,
+  winPoints: 5,
+  lossPoints: -5,
+  csPerMinPoints: 0.1
+} as const;
+
+type ScoringMode = 'recommended' | 'custom';
 
 function SectionDivider({ label }: { label: string }) {
   return (
@@ -29,15 +41,7 @@ function SectionDivider({ label }: { label: string }) {
 }
 
 const scoringFields: Array<{
-  name: keyof Pick<
-    CreateChampionshipInput,
-    | 'killPoints'
-    | 'deathPoints'
-    | 'assistPoints'
-    | 'winPoints'
-    | 'lossPoints'
-    | 'csPerMinPoints'
-  >;
+  name: keyof typeof RECOMMENDED_SCORING;
   label: string;
   unit: string;
   min: number;
@@ -86,7 +90,7 @@ const scoringFields: Array<{
   },
   {
     name: 'csPerMinPoints',
-    label: 'CS por Minuto',
+    label: 'CS/min',
     unit: 'pts/cs/min',
     min: 0,
     max: 5,
@@ -97,6 +101,7 @@ const scoringFields: Array<{
 export function CreateChampionshipForm() {
   const router = useRouter();
   const [apiError, setApiError] = useState<string | null>(null);
+  const [scoringMode, setScoringMode] = useState<ScoringMode>('recommended');
   const { mutate: createChampionship, isPending } = useCreateChampionship();
 
   const {
@@ -104,17 +109,13 @@ export function CreateChampionshipForm() {
     handleSubmit,
     control,
     watch,
+    setValue,
     formState: { errors }
   } = useForm<CreateChampionshipInput>({
     resolver: zodResolver(createChampionshipSchema),
     defaultValues: {
       gameMode: 'RANKED_SOLO_5x5',
-      killPoints: 3,
-      deathPoints: -1,
-      assistPoints: 1,
-      winPoints: 5,
-      lossPoints: -2,
-      csPerMinPoints: 0.5
+      ...RECOMMENDED_SCORING
     }
   });
 
@@ -124,16 +125,14 @@ export function CreateChampionshipForm() {
     assistPoints,
     winPoints,
     lossPoints,
-    csPerMinPoints,
-    startDate
+    csPerMinPoints
   ] = watch([
     'killPoints',
     'deathPoints',
     'assistPoints',
     'winPoints',
     'lossPoints',
-    'csPerMinPoints',
-    'startDate'
+    'csPerMinPoints'
   ]);
 
   const previewPoints = useMemo(
@@ -154,13 +153,23 @@ export function CreateChampionshipForm() {
     ]
   );
 
+  function handleScoringModeChange(mode: ScoringMode) {
+    setScoringMode(mode);
+    if (mode === 'recommended') {
+      for (const [key, val] of Object.entries(RECOMMENDED_SCORING)) {
+        setValue(key as keyof typeof RECOMMENDED_SCORING, val);
+      }
+    }
+  }
+
   function onSubmit(data: CreateChampionshipInput) {
     setApiError(null);
+    const [y, m, d] = data.endDate.split('-').map(Number);
+    const endOfDay = new Date(y!, m! - 1, d, 23, 59, 59, 999).toISOString();
     createChampionship(
       {
         ...data,
-        startDate: `${data.startDate}T00:00:00.000Z`,
-        endDate: `${data.endDate}T23:59:59.999Z`
+        endDate: endOfDay
       },
       {
         onSuccess: created => {
@@ -232,67 +241,147 @@ export function CreateChampionshipForm() {
         />
       </div>
 
-      {/* Dates */}
+      {/* End Date */}
       <div className="flex flex-col gap-1.5">
-        <Label>Período</Label>
-        <div className="flex items-center gap-3">
-          <div className="flex-1 flex flex-col gap-1">
-            <input
-              type="date"
-              {...register('startDate')}
-              className={`w-full rounded-lg border border-arena-border bg-arena-surface px-3 py-2 text-sm outline-none focus:border-hextech-blue/50 transition-colors ${
-                errors.startDate ? 'border-destructive' : ''
-              }`}
+        <Label>Data de encerramento</Label>
+        <Controller
+          name="endDate"
+          control={control}
+          render={({ field }) => (
+            <DatePicker
+              value={field.value}
+              onChange={field.onChange}
+              disablePast
+              placeholder="Selecionar data de encerramento"
+              className={errors.endDate ? 'border-destructive' : ''}
             />
-            {errors.startDate && (
-              <p className="text-xs text-destructive">
-                {errors.startDate.message}
-              </p>
-            )}
-          </div>
-          <span className="text-muted-foreground text-sm shrink-0">—</span>
-          <div className="flex-1 flex flex-col gap-1">
-            <input
-              type="date"
-              {...register('endDate')}
-              min={startDate}
-              className={`w-full rounded-lg border border-arena-border bg-arena-surface px-3 py-2 text-sm outline-none focus:border-hextech-blue/50 transition-colors ${
-                errors.endDate ? 'border-destructive' : ''
-              }`}
-            />
-            {errors.endDate && (
-              <p className="text-xs text-destructive">
-                {errors.endDate.message}
-              </p>
-            )}
-          </div>
-        </div>
+          )}
+        />
+        {errors.endDate && (
+          <p className="text-xs text-destructive">{errors.endDate.message}</p>
+        )}
+        <p className="text-xs text-muted-foreground">
+          A data de início é registrada automaticamente quando o campeonato for
+          ativado.
+        </p>
       </div>
 
       <SectionDivider label="Pontuação" />
 
-      {/* Scoring weights */}
-      <div className="flex flex-col gap-4">
-        {scoringFields.map(field => (
-          <div key={field.name} className="flex items-center gap-4">
-            <span className="text-sm w-36 shrink-0">{field.label}</span>
-            <Controller
-              name={field.name}
-              control={control}
-              render={({ field: f }) => (
-                <NumberStepper
-                  value={f.value}
-                  onChange={f.onChange}
-                  min={field.min}
-                  max={field.max}
-                  step={field.step}
-                />
-              )}
-            />
-            <span className="text-xs text-muted-foreground">{field.unit}</span>
-          </div>
-        ))}
+      {/* Scoring mode toggle */}
+      <div
+        className="flex gap-1 rounded-xl p-1"
+        style={{
+          background: 'oklch(0.12 0.02 260 / 0.6)',
+          border: '1px solid oklch(1 0 0 / 0.06)'
+        }}
+      >
+        <button
+          type="button"
+          onClick={() => handleScoringModeChange('recommended')}
+          className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-all ${
+            scoringMode === 'recommended'
+              ? 'text-hextech-gold'
+              : 'text-muted-foreground hover:text-foreground'
+          }`}
+          style={
+            scoringMode === 'recommended'
+              ? {
+                  background: 'oklch(0.75 0.18 85 / 0.12)',
+                  border: '1px solid oklch(0.75 0.18 85 / 0.25)',
+                  boxShadow: '0 0 12px oklch(0.75 0.18 85 / 0.08)'
+                }
+              : { border: '1px solid transparent' }
+          }
+        >
+          <Star size={13} />
+          Recomendado
+        </button>
+        <button
+          type="button"
+          onClick={() => handleScoringModeChange('custom')}
+          className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-all ${
+            scoringMode === 'custom'
+              ? 'text-hextech-blue'
+              : 'text-muted-foreground hover:text-foreground'
+          }`}
+          style={
+            scoringMode === 'custom'
+              ? {
+                  background: 'oklch(0.65 0.2 250 / 0.12)',
+                  border: '1px solid oklch(0.65 0.2 250 / 0.3)'
+                }
+              : { border: '1px solid transparent' }
+          }
+        >
+          <SlidersHorizontal size={13} />
+          Personalizado
+        </button>
       </div>
+
+      {/* Recommended preset grid */}
+      {scoringMode === 'recommended' && (
+        <div className="grid grid-cols-3 gap-2">
+          {scoringFields.map(field => {
+            const val = RECOMMENDED_SCORING[field.name];
+            const isPositive = val >= 0;
+            return (
+              <div
+                key={field.name}
+                className="flex flex-col items-center gap-1 rounded-xl py-3 px-2"
+                style={{
+                  background: isPositive
+                    ? 'oklch(0.55 0.15 145 / 0.08)'
+                    : 'oklch(0.6 0.22 25 / 0.08)',
+                  border: `1px solid ${isPositive ? 'oklch(0.55 0.15 145 / 0.2)' : 'oklch(0.6 0.22 25 / 0.2)'}`
+                }}
+              >
+                <span className="text-[10px] text-muted-foreground uppercase tracking-wider">
+                  {field.label}
+                </span>
+                <span
+                  className="text-base font-mono font-bold"
+                  style={{
+                    color: isPositive
+                      ? 'var(--positive, oklch(0.65 0.18 145))'
+                      : 'var(--negative, oklch(0.65 0.22 25))'
+                  }}
+                >
+                  {val >= 0 ? '+' : ''}
+                  {val}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Custom scoring steppers */}
+      {scoringMode === 'custom' && (
+        <div className="flex flex-col gap-4">
+          {scoringFields.map(field => (
+            <div key={field.name} className="flex items-center gap-4">
+              <span className="text-sm w-36 shrink-0">{field.label}</span>
+              <Controller
+                name={field.name}
+                control={control}
+                render={({ field: f }) => (
+                  <NumberStepper
+                    value={f.value}
+                    onChange={f.onChange}
+                    min={field.min}
+                    max={field.max}
+                    step={field.step}
+                  />
+                )}
+              />
+              <span className="text-xs text-muted-foreground">
+                {field.unit}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* Live preview */}
       <div className="rounded-xl border border-arena-border bg-arena-surface p-4">

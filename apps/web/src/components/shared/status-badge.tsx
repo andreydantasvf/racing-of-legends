@@ -10,17 +10,16 @@ const config: Record<
 > = {
   DRAFT: {
     label: 'Rascunho',
-    className: 'bg-muted text-muted-foreground'
+    className: 'bg-neutral/15 text-neutral border border-neutral/30'
   },
   ACTIVE: {
-    label: 'Ativo',
-    className: 'bg-win/15 text-win border border-win/30',
+    label: 'Em Andamento',
+    className: 'bg-positive/15 text-positive border border-positive/30',
     dot: true
   },
   FINISHED: {
     label: 'Finalizado',
-    className:
-      'bg-hextech-gold/15 text-hextech-gold border border-hextech-gold/30'
+    className: 'bg-negative/15 text-negative border border-negative/30'
   }
 };
 

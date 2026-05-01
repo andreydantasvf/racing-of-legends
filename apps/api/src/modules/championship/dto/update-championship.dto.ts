@@ -21,11 +21,6 @@ export class UpdateChampionshipDto {
   @MaxLength(100)
   declare name?: string;
 
-  @ApiPropertyOptional({ example: '2025-07-01T00:00:00.000Z' })
-  @IsOptional()
-  @IsDateString()
-  declare startDate?: string;
-
   @ApiPropertyOptional({ example: '2025-07-31T23:59:59.000Z' })
   @IsOptional()
   @IsDateString()

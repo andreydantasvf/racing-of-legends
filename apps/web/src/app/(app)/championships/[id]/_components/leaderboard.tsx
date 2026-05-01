@@ -2,14 +2,21 @@
 
 import { Users } from 'lucide-react';
 import { toast } from 'sonner';
+import { RefreshButton } from '@/components/shared/refresh-button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/shared/empty-state';
 import { MemberCard } from '@/components/shared/member-card';
 import { useUIStore } from '@/store/ui.store';
 import {
   useChampionshipMembers,
-  useRemoveMember
+  useRemoveMember,
+  championshipKeys
 } from '@/queries/championship.queries';
+import {
+  useFriendships,
+  useSentFriendships,
+  useCreateFriendship
+} from '@/queries/friendship.queries';
 import type { ChampionshipStatus } from '@/types/championship.types';
 
 interface LeaderboardProps {
@@ -29,6 +36,20 @@ export function Leaderboard({
   const { data, isLoading } = useChampionshipMembers(championshipId);
   const { mutate: removeMember } = useRemoveMember(championshipId);
 
+  const { data: friendshipsData } = useFriendships();
+  const { data: sentFriendshipsData } = useSentFriendships();
+  const { mutate: createFriendship } = useCreateFriendship();
+
+  const acceptedFriendIds = new Set(
+    (friendshipsData?.data ?? []).map(f =>
+      f.requester.id === currentUserId ? f.addressee.id : f.requester.id
+    )
+  );
+
+  const sentFriendIds = new Set(
+    (sentFriendshipsData?.data ?? []).map(f => f.addressee.id)
+  );
+
   const members = (data?.data ?? [])
     .filter(m => m.inviteStatus === 'ACCEPTED')
     .sort((a, b) => b.totalPoints - a.totalPoints);
@@ -46,6 +67,19 @@ export function Leaderboard({
     });
   }
 
+  function handleAddFriend(memberId: string) {
+    createFriendship(
+      { addresseeId: memberId },
+      {
+        onSuccess: () => toast.success('Solicitação de amizade enviada'),
+        onError: (err: unknown) =>
+          toast.error(
+            err instanceof Error ? err.message : 'Erro ao enviar solicitação'
+          )
+      }
+    );
+  }
+
   function handleLeave(memberId: string) {
     removeMember(memberId, {
       onSuccess: () => toast.success('Você saiu do campeonato'),
@@ -55,13 +89,22 @@ export function Leaderboard({
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <h2
-        className="text-lg font-bold"
-        style={{ fontFamily: 'var(--font-heading), serif' }}
-      >
-        Classificação
-      </h2>
+    <div className="flex flex-col gap-8">
+      <div className="flex justify-between">
+        <h2
+          className="text-lg font-bold"
+          style={{ fontFamily: 'var(--font-heading), serif' }}
+        >
+          Classificação
+        </h2>
+        <RefreshButton
+          queryKeys={[
+            championshipKeys.detail(championshipId),
+            championshipKeys.members(championshipId)
+          ]}
+          size="sm"
+        />
+      </div>
 
       {isLoading && (
         <div className="flex flex-col gap-3">
@@ -88,11 +131,14 @@ export function Leaderboard({
               rank={idx + 1}
               isOwner={isOwner}
               isCurrentUser={member.userId === currentUserId}
+              isFriend={acceptedFriendIds.has(member.userId)}
+              isRequestSent={sentFriendIds.has(member.userId)}
               championshipId={championshipId}
               championshipStatus={championshipStatus}
               onRemove={handleRemove}
               onViewScores={openScoreHistory}
               onLeave={handleLeave}
+              onAddFriend={handleAddFriend}
             />
           ))}
 
@@ -107,11 +153,14 @@ export function Leaderboard({
               rank={members.length + idx + 1}
               isOwner={isOwner}
               isCurrentUser={member.userId === currentUserId}
+              isFriend={acceptedFriendIds.has(member.userId)}
+              isRequestSent={sentFriendIds.has(member.userId)}
               championshipId={championshipId}
               championshipStatus={championshipStatus}
               onRemove={handleRemove}
               onViewScores={openScoreHistory}
               onLeave={handleLeave}
+              onAddFriend={handleAddFriend}
             />
           ))}
         </div>

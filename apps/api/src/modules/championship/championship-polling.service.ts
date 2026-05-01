@@ -85,6 +85,12 @@ export class ChampionshipPollingService {
       return;
     }
 
+    if (!championship.startDate) {
+      this.logger.warn(
+        `Championship ${championship.id} is ACTIVE but has no startDate, skipping member ${member.id}`
+      );
+      return;
+    }
     const startTime = Math.floor(championship.startDate.getTime() / 1000);
     const queueId = GAME_MODE_QUEUE_MAP[championship.gameMode];
 

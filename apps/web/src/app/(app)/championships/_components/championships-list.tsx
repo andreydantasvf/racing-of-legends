@@ -1,12 +1,18 @@
 'use client';
 
+import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { Trophy, Plus } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { parseLocalDate } from '@/lib/date-utils';
-import { useChampionships } from '@/queries/championship.queries';
+import {
+  useChampionships,
+  championshipKeys
+} from '@/queries/championship.queries';
 import { EmptyState } from '@/components/shared/empty-state';
+import { RefreshButton } from '@/components/shared/refresh-button';
+import { StatusFilterPanel } from './status-filter-panel';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import type {
@@ -20,18 +26,18 @@ const statusConfig: Record<
 > = {
   DRAFT: {
     label: 'Rascunho',
-    className: 'bg-muted text-muted-foreground border-transparent',
-    dotClass: 'bg-muted-foreground'
+    className: 'bg-neutral/15 text-neutral border-neutral/20',
+    dotClass: 'bg-neutral'
   },
   ACTIVE: {
-    label: 'Ativo',
-    className: 'bg-win/15 text-win border-win/20',
-    dotClass: 'bg-win animate-pulse'
+    label: 'Em Andamento',
+    className: 'bg-positive/15 text-positive border-positive/20',
+    dotClass: 'bg-positive animate-pulse'
   },
   FINISHED: {
     label: 'Finalizado',
-    className: 'bg-accent/15 text-accent border-accent/20',
-    dotClass: 'bg-accent'
+    className: 'bg-negative/15 text-negative border-negative/20',
+    dotClass: 'bg-negative'
   }
 };
 
@@ -50,10 +56,15 @@ function StatusBadge({ status }: { status: ChampionshipStatus }) {
   );
 }
 
-function formatDateRange(start: string, end: string | null): string {
+function formatDateRange(start: string | null, end: string | null): string {
+  const endFmt = end
+    ? format(parseLocalDate(end), 'd MMM yyyy', { locale: ptBR })
+    : null;
+
+  if (!start) return endFmt ? `Encerra em ${endFmt}` : '';
+
   const startFmt = format(parseLocalDate(start), 'd MMM', { locale: ptBR });
-  if (!end) return `A partir de ${startFmt}`;
-  const endFmt = format(parseLocalDate(end), 'd MMM yyyy', { locale: ptBR });
+  if (!endFmt) return `A partir de ${startFmt}`;
   return `${startFmt} — ${endFmt}`;
 }
 
@@ -126,6 +137,34 @@ function SkeletonCard() {
 
 export function ChampionshipsList() {
   const { data, isLoading, isError } = useChampionships();
+  const [selectedStatuses, setSelectedStatuses] = useState<
+    ChampionshipStatus[]
+  >(['DRAFT', 'ACTIVE', 'FINISHED']);
+
+  const statusCounts = useMemo(() => {
+    const initial: Record<ChampionshipStatus, number> = {
+      DRAFT: 0,
+      ACTIVE: 0,
+      FINISHED: 0
+    };
+
+    if (!data?.data) return initial;
+
+    return data.data.reduce((acc, championship) => {
+      acc[championship.status] += 1;
+      return acc;
+    }, initial);
+  }, [data?.data]);
+
+  const totalChampionships = data?.data?.length ?? 0;
+
+  const filteredChampionships = useMemo(() => {
+    if (!data?.data) return [];
+    if (selectedStatuses.length === 0) return [];
+    return data.data.filter(championship =>
+      selectedStatuses.includes(championship.status)
+    );
+  }, [data?.data, selectedStatuses]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -142,13 +181,24 @@ export function ChampionshipsList() {
             Gerencie e acompanhe seus torneios
           </p>
         </div>
-        <Button asChild className="gap-2">
-          <Link href="/championships/new">
-            <Plus size={16} />
-            Criar
-          </Link>
-        </Button>
+        <div className="flex items-center gap-3">
+          <RefreshButton queryKeys={[championshipKeys.all]} size="sm" />
+          <Button asChild className="gap-2">
+            <Link href="/championships/new">
+              <Plus size={16} />
+              Criar
+            </Link>
+          </Button>
+        </div>
       </div>
+
+      {/* Status Filter */}
+      <StatusFilterPanel
+        selectedStatuses={selectedStatuses}
+        onStatusChange={setSelectedStatuses}
+        statusCounts={statusCounts}
+        allCount={totalChampionships}
+      />
 
       {/* Loading */}
       {isLoading && (
@@ -175,19 +225,29 @@ export function ChampionshipsList() {
       )}
 
       {/* Empty */}
-      {!isLoading && !isError && (!data || data.data.length === 0) && (
-        <EmptyState
-          icon={<Trophy size={28} />}
-          title="Nenhum campeonato ainda"
-          description="Crie seu primeiro campeonato e convide seus amigos para competir."
-          action={{ label: '+ Criar campeonato', href: '/championships/new' }}
-        />
-      )}
+      {!isLoading &&
+        !isError &&
+        (!data || filteredChampionships.length === 0) && (
+          <EmptyState
+            icon={<Trophy size={28} />}
+            title={
+              selectedStatuses.length === 3
+                ? 'Nenhum campeonato ainda'
+                : 'Nenhum campeonato neste status'
+            }
+            description={
+              selectedStatuses.length === 3
+                ? 'Crie seu primeiro campeonato e convide seus amigos para competir.'
+                : 'Mude o filtro ou crie um novo campeonato.'
+            }
+            action={{ label: '+ Criar campeonato', href: '/championships/new' }}
+          />
+        )}
 
       {/* Grid */}
-      {!isLoading && data && data.data.length > 0 && (
+      {!isLoading && data && filteredChampionships.length > 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-          {data.data.map(championship => (
+          {filteredChampionships.map(championship => (
             <ChampionshipCard
               key={championship.id}
               championship={championship}

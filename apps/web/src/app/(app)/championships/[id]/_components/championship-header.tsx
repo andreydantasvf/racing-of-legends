@@ -19,9 +19,11 @@ import {
 } from '@/components/ui/alert-dialog';
 import { StatusBadge } from '@/components/shared/status-badge';
 import { useUIStore } from '@/store/ui.store';
+import { RefreshButton } from '@/components/shared/refresh-button';
 import {
   useActivateChampionship,
-  useFinishChampionship
+  useFinishChampionship,
+  championshipKeys
 } from '@/queries/championship.queries';
 import type { Championship } from '@/types/championship.types';
 
@@ -78,17 +80,25 @@ export function ChampionshipHeader({
     });
   }
 
-  function formatDateRange() {
-    const start = format(parseLocalDate(championship.startDate), "d 'de' MMM", {
-      locale: ptBR
-    });
-    if (!championship.endDate) return `A partir de ${start}`;
-    const end = format(
-      parseLocalDate(championship.endDate),
-      "d 'de' MMM 'de' yyyy",
+  function formatDateRange(): string {
+    const endFormatted = championship.endDate
+      ? format(parseLocalDate(championship.endDate), "d 'de' MMM 'de' yyyy", {
+          locale: ptBR
+        })
+      : null;
+
+    if (!championship.startDate) {
+      return endFormatted ? `Encerra em ${endFormatted}` : '';
+    }
+
+    const startFormatted = format(
+      parseLocalDate(championship.startDate),
+      "d 'de' MMM",
       { locale: ptBR }
     );
-    return `${start} — ${end}`;
+
+    if (!endFormatted) return `A partir de ${startFormatted}`;
+    return `${startFormatted} — ${endFormatted}`;
   }
 
   return (
@@ -162,15 +172,19 @@ export function ChampionshipHeader({
                   <AlertDialogHeader>
                     <AlertDialogTitle>Ativar campeonato?</AlertDialogTitle>
                     <AlertDialogDescription>
-                      Ao ativar, as partidas começam a ser contabilizadas. Esta
-                      ação não pode ser desfeita.
+                      A data e hora atual serão registradas como início do
+                      campeonato. Apenas partidas disputadas a partir deste
+                      momento serão contabilizadas. Esta ação não pode ser
+                      desfeita.
                     </AlertDialogDescription>
                   </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                    <AlertDialogAction onClick={handleActivate}>
-                      Ativar
-                    </AlertDialogAction>
+                  <AlertDialogFooter className="justify-between">
+                    <div className="flex gap-2">
+                      <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                      <AlertDialogAction onClick={handleActivate}>
+                        Ativar
+                      </AlertDialogAction>
+                    </div>
                   </AlertDialogFooter>
                 </AlertDialogContent>
               </AlertDialog>
@@ -200,14 +214,21 @@ export function ChampionshipHeader({
                       partida será contabilizada.
                     </AlertDialogDescription>
                   </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                    <AlertDialogAction
-                      onClick={handleFinish}
-                      className="bg-destructive hover:bg-destructive/90"
-                    >
-                      Finalizar
-                    </AlertDialogAction>
+                  <AlertDialogFooter className="justify-between">
+                    <RefreshButton
+                      queryKeys={[championshipKeys.members(championship.id)]}
+                      size="sm"
+                    />
+
+                    <div className="flex gap-2">
+                      <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                      <AlertDialogAction
+                        onClick={handleFinish}
+                        className="bg-destructive hover:bg-destructive/90"
+                      >
+                        Finalizar
+                      </AlertDialogAction>
+                    </div>
                   </AlertDialogFooter>
                 </AlertDialogContent>
               </AlertDialog>

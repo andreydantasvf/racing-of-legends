@@ -28,6 +28,7 @@ export abstract class RiotAccountRepository {
   abstract findById(id: string): Promise<RiotAccount | null>;
   abstract findByUserId(userId: string): Promise<RiotAccount | null>;
   abstract findByPuuid(puuid: string): Promise<RiotAccount | null>;
+  abstract findAllVerified(): Promise<RiotAccount[]>;
   abstract create(data: CreateRiotAccountData): Promise<RiotAccount>;
   abstract update(
     id: string,

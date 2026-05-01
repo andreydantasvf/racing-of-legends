@@ -6,6 +6,7 @@ interface NumberStepperProps {
   min: number;
   max: number;
   step?: number;
+  disabled?: boolean;
 }
 
 export function NumberStepper({
@@ -13,7 +14,8 @@ export function NumberStepper({
   onChange,
   min,
   max,
-  step = 1
+  step = 1,
+  disabled = false
 }: NumberStepperProps) {
   function clamp(v: number) {
     return Math.min(max, Math.max(min, v));
@@ -25,11 +27,13 @@ export function NumberStepper({
   }
 
   return (
-    <div className="flex items-center border border-arena-border rounded-lg overflow-hidden">
+    <div
+      className={`flex items-center border border-arena-border rounded-lg overflow-hidden transition-opacity ${disabled ? 'opacity-40 pointer-events-none' : ''}`}
+    >
       <button
         type="button"
         onClick={() => onChange(clamp(value - step))}
-        disabled={value <= min}
+        disabled={disabled || value <= min}
         className="px-3 py-2 bg-arena-surface hover:bg-arena-surface-hover text-sm font-bold disabled:opacity-30 transition-colors"
       >
         −
@@ -41,12 +45,13 @@ export function NumberStepper({
         min={min}
         max={max}
         step={step}
+        disabled={disabled}
         className="w-16 text-center bg-transparent font-mono text-sm py-2 outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
       />
       <button
         type="button"
         onClick={() => onChange(clamp(value + step))}
-        disabled={value >= max}
+        disabled={disabled || value >= max}
         className="px-3 py-2 bg-arena-surface hover:bg-arena-surface-hover text-sm font-bold disabled:opacity-30 transition-colors"
       >
         +

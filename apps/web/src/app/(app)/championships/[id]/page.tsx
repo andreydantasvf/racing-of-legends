@@ -57,13 +57,15 @@ export default function ChampionshipDetailPage({ params }: PageProps) {
     <div className="max-w-5xl mx-auto p-6 md:p-8 flex flex-col gap-8">
       {/* Breadcrumb */}
       <div className="flex items-center justify-between">
-        <Link
-          href="/championships"
-          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
-        >
-          <ArrowLeft size={14} />
-          Campeonatos
-        </Link>
+        <div className="flex items-center gap-3">
+          <Link
+            href="/championships"
+            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <ArrowLeft size={14} />
+            Campeonatos
+          </Link>
+        </div>
 
         {isOwner && (
           <Link
