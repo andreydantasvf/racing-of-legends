@@ -18,7 +18,6 @@ export type {
 export interface CreateChampionshipData {
   name: string;
   gameMode: GameMode;
-  startDate: string;
   endDate?: string;
   killPoints: number;
   deathPoints: number;
@@ -30,7 +29,6 @@ export interface CreateChampionshipData {
 
 export interface UpdateChampionshipData {
   name?: string;
-  startDate?: string;
   endDate?: string;
   killPoints?: number;
   deathPoints?: number;

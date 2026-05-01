@@ -27,7 +27,7 @@ export function ProfileDangerZone() {
       onSuccess: async () => {
         toast.success('Conta excluída');
         await authClient.signOut();
-        router.push('/login');
+        router.push('/');
       },
       onError: (err: unknown) =>
         toast.error(

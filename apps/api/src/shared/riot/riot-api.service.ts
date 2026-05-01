@@ -48,7 +48,8 @@ export class RiotApiService {
 
   async getSummonerByPuuid(
     platform: RiotPlatform,
-    puuid: string
+    puuid: string,
+    priority: RiotJobPriority = RiotJobPriority.CRITICAL
   ): Promise<RiotSummonerResponse | null> {
     const url = `https://${platform}.api.riotgames.com/lol/summoner/v4/summoners/by-puuid/${encodeURIComponent(puuid)}`;
     const cacheKey = RiotCacheService.summonerKey(platform, puuid);
@@ -60,7 +61,7 @@ export class RiotApiService {
         cacheKey,
         cacheTtl: RIOT_CACHE_TTL.SUMMONER
       },
-      RiotJobPriority.CRITICAL
+      priority
     );
 
     if (result.fromCache) {

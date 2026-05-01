@@ -3,7 +3,7 @@ import type { Championship } from '../entities/championship.entity.js';
 export type CreateChampionshipData = {
   name: string;
   ownerId: string;
-  startDate: Date;
+  startDate?: Date | null;
   endDate: Date;
   gameMode?: string;
   killPoints?: number;

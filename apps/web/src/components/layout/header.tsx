@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname, useRouter } from 'next/navigation';
-import { Menu, LogOut, ChevronDown } from 'lucide-react';
+import { Menu, LogOut, ChevronDown, User } from 'lucide-react';
 import { authClient } from '@/lib/auth-client';
 import { useUIStore } from '@/stores/ui.store';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -45,7 +45,7 @@ export function Header({ user }: { user: HeaderUser }) {
 
   async function handleSignOut() {
     await authClient.signOut({
-      fetchOptions: { onSuccess: () => router.push('/login') }
+      fetchOptions: { onSuccess: () => router.push('/') }
     });
   }
 
@@ -123,6 +123,16 @@ export function Header({ user }: { user: HeaderUser }) {
               {user.email}
             </span>
           </DropdownMenuLabel>
+          <DropdownMenuSeparator
+            style={{ background: 'var(--arena-border)' }}
+          />
+          <DropdownMenuItem
+            onClick={() => void router.push('/profile')}
+            className="gap-2 cursor-pointer"
+          >
+            <User size={14} />
+            Perfil
+          </DropdownMenuItem>
           <DropdownMenuSeparator
             style={{ background: 'var(--arena-border)' }}
           />

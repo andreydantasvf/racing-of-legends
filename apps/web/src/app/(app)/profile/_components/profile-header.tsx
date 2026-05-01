@@ -1,11 +1,16 @@
 'use client';
 
 import { useState } from 'react';
-import { Copy, Check } from 'lucide-react';
+import { Copy, Check, RefreshCw, Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
+import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { UserAvatar } from '@/components/shared/user-avatar';
-import { RefreshButton } from '@/components/shared/refresh-button';
 import { useCurrentUser, userKeys } from '@/queries/user.queries';
+import {
+  useRiotAccount,
+  useRefreshRiotAccount
+} from '@/queries/riot-account.queries';
 import type { Session } from '@/lib/session';
 
 interface ProfileHeaderProps {
@@ -15,6 +20,10 @@ interface ProfileHeaderProps {
 export function ProfileHeader({ user }: ProfileHeaderProps) {
   const [copied, setCopied] = useState(false);
   const { data: currentUser } = useCurrentUser();
+  const { data: riotAccount } = useRiotAccount();
+  const { mutate: refreshRiot, isPending: refreshing } =
+    useRefreshRiotAccount();
+  const queryClient = useQueryClient();
 
   // Usar dados do hook se disponível, senão usar prop do servidor
   const displayUser = currentUser || user;
@@ -23,6 +32,20 @@ export function ProfileHeader({ user }: ProfileHeaderProps) {
     navigator.clipboard.writeText(displayUser.id);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  }
+
+  function handleRefresh() {
+    void queryClient.invalidateQueries({ queryKey: userKeys.me() });
+
+    if (riotAccount) {
+      refreshRiot(undefined, {
+        onSuccess: () => toast.success('Dados atualizados!'),
+        onError: (err: unknown) =>
+          toast.error(
+            err instanceof Error ? err.message : 'Erro ao sincronizar'
+          )
+      });
+    }
   }
 
   return (
@@ -58,7 +81,18 @@ export function ProfileHeader({ user }: ProfileHeaderProps) {
         </div>
       </div>
 
-      <RefreshButton queryKeys={[userKeys.me()]} size="sm" />
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={handleRefresh}
+        disabled={refreshing}
+      >
+        {refreshing ? (
+          <Loader2 size={13} className="animate-spin" />
+        ) : (
+          <RefreshCw size={13} />
+        )}
+      </Button>
     </div>
   );
 }
